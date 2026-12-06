@@ -53,6 +53,7 @@ emacs --init-directory=/Users/tmhourglass/config/sorvin-emacs
 | =lisp/init-dashboard.el= | 启动欢迎界面（最近文件 / 项目 / Org 待办） |
 | =lisp/init-keys.el= | 全局键位 |
 | =lisp/init-evil.el= | evil 模态编辑、evil-collection 适配、SPC leader |
+| =lisp/init-text.el= | 编辑增强：surround、commentary、avy、expand-region、iedit、结构化编辑 |
 | =lisp/init-lsp-bridge.el= | 可选：用 lsp-bridge 替代 eglot（默认不加载） |
 
 * 启动速度是怎么保住的
@@ -60,9 +61,10 @@ emacs --init-directory=/Users/tmhourglass/config/sorvin-emacs
 1. 重活全部延迟：=use-package-always-defer t=，只有带 =:demand t= 的包在启动时加载
    （补全前端、corfu、cape、jinx 这些轻量件，外加 evil）。
 2. evil 是唯一"重"的常驻包：实测 =require evil= 约 0.23s，evil-collection 初始化约 0.02s，
-   general / which-key 各约 0.01s。加之前总启动约 0.6s，加之后约 0.9s。
+   general / which-key 各约 0.01s；init-text 里的 surround + commentary 常驻约 0.05s。
+   加 evil 之前总启动约 0.6s，现在约 0.95s。
    这台机器的 Emacs 是 emacsformacosx 构建，=native-comp-available-p= 为 nil（不带 libgccjit），
-   所以只有字节码、没有 .eln，evil 的这个开销省不掉。
+   所以只有字节码、没有 .eln，这部分开销省不掉。
 2. 大头按需触发：magit、vterm、eglot、org、markdown 都是 =:bind= / =:hook= / =:commands=
    触发才加载。
 3. 启动期 GC 几乎不触发，启动完成后自动收紧到 32MB；=file-name-handler-alist= 同理。
@@ -206,6 +208,74 @@ leader **只在 normal / visual / motion 生效**，insert 状态里空格还是
 ;; 在 init-evil.el 的 evil :config 里加：
 ;; (define-key evil-insert-state-map (kbd "j k") #'evil-normal-state)
 #+end_src
+
+* 编辑效率
+
+作者日常是 SQL / Python / YAML，这里挑的都是这几类活里真正反复用到的东西。
+没装的包一律不写，宁可少一条键，也不留"按了没反应"的坑。
+
+** 包围、注释、跳转
+
+| 键 | 作用 |
+|----+------|
+| =ysiw"= | 给光标所在词加双引号（=ysiw'=、=ysiw(= 同理） |
+| =ysap(= | 给整段加括号，操作符跟 motion 走 |
+| =cs"'= | 把双引号换成单引号 |
+| =ds(= | 删掉外面那对括号 |
+| =gcc= | 注释/取消注释当前行 |
+| =gc= | 注释/取消注释选区 |
+| =%= | 括号、HTML 标签之间跳转（evil 自带） |
+
+=ys= / =cs= / =ds= 来自 evil-surround，=gc= 来自 evil-commentary。
+
+evil-matchit（让 =%= 在 Python 的 if/endif、Jinja 的 ={% %}= 之间跳）暂时没装：
+nongnu 源上的 tarball 已 404，MELPA 侧也取不到，写进配置会直接装包失败。
+原因和两种补法写在 =lisp/init-text.el= 的注释里。
+
+** 跳转：SPC j
+
+看不到的地方直接跳，不用数行。
+
+| 键 | 作用 |
+|----+------|
+| =SPC j j= | 输入一个字符，页面上所有该字符标号，按标号直达（最常用） |
+| =SPC j c= | 跳到指定字符（向前） |
+| =SPC j l= | 跳行 |
+| =SPC j w= | 跳词 |
+
+** 选中与批量替换
+
+| 键 | 作用 |
+|----+------|
+| =C-== | 逐步扩大选区（normal 下自动切 visual，可连按） |
+| =C--= | 缩小选区（visual 状态） |
+| =C-;= | iedit：当前符号的所有出现同时改，改完再按 =C-;= 退出 |
+| =C-c C-p= | 在 grep / occur 结果里进入编辑模式，改完 =C-c C-c= 写回原文件 |
+| =ddp= | 下移当前行；=ddkP= 上移（vim 原生，无需装包） |
+
+iedit 和 multiple-cursors 功能重叠，但 iedit 不占额外键位、和 evil 不打架，所以只留 iedit。
+
+** 结构化编辑：SPC e
+
+数据开发的常用清洗动作，全是内置命令，零依赖。
+
+| 键 | 作用 |
+|----+------|
+| =SPC e d= | 复制当前行（有选区就复制选区） |
+| =SPC e u= | 转大写（对选区或当前词） |
+| =SPC e l= | 转小写 |
+| =SPC e c= | 首字母大写 |
+| =SPC e a= | 按某个字符对齐选区，列间留一个空格 |
+| =SPC e A= | align-regexp 完整版（可指定规则、重复次数） |
+| =SPC e s= | 行排序 |
+| =SPC e S= | 删除重复行 |
+| =SPC e f= | 删掉匹配正则的行（=flush-lines=） |
+| =SPC e k= | 只保留匹配正则的行（=keep-lines=） |
+| =SPC e i= | iedit |
+| =SPC e v= | 扩选 |
+
+对齐的用法：选中若干行，=SPC e a=，再输入分隔符（比如 =,=），列与列之间统一留一个空格。
+规整 SELECT 列表、YAML 的键值、CSV 的列都适用。
 
 * 欢迎界面
 

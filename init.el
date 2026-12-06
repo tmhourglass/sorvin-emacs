@@ -48,7 +48,8 @@
                   init-tools
                   init-dashboard
                   init-keys
-                  init-evil))   ; 放在最后：要覆盖 dashboard 的单键
+                  init-evil
+                  init-text))   ; evil 之后：要往 leader 上挂编辑键
   (require module))
 
 ;;; 启动耗时
