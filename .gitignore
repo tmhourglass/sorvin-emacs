@@ -1,0 +1,21 @@
+# 包与编译产物
+elpa/
+eln-cache/
+*.elc
+auto-save-list/
+
+# 运行时数据（备份、history、recentf 等）
+var/
+
+# transient 的历史记录（自动生成）
+transient/
+
+# 自动生成的 custom 设置
+custom.el
+
+# macOS
+.DS_Store
+# 会话状态（已重定向到 var/，这里兜底）
+history
+recentf
+places
