@@ -6,8 +6,10 @@
 ;;   init.el          入口，按顺序 require lisp/ 下的模块
 ;;   lisp/init-*.el   按功能拆分：基础 / 外观 / 补全 / 编程 / git / 终端 / org / 工具 / 键位
 ;;
-;; 试运行（不影响现有 ~/.emacs.d）：
-;;   emacs --init-directory=/Users/tmhourglass/config/sorvin-emacs
+;; 试运行（不影响其它配置）：
+;;   ecfg run sorvin-emacs
+;; 或直接指定目录：
+;;   emacs --init-directory="$HOME/config/emacs-config/sorvin-emacs"
 ;;
 ;; 首次启动会自动安装缺少的包，需要联网。
 

@@ -19,21 +19,33 @@ brew install ruff sqlfluff prettier
 brew install pandoc
 #+end_src
 
-** 2. 试运行（不动现有 ~/.emacs.d）
+** 2. 试运行（不动其它配置）
+
+本仓库现在放在 =~/config/emacs-config/sorvin-emacs=，与其它几套配置并列。
+最省事的办法是用同目录下的 =ecfg= 切换器：
 
 #+begin_src sh
-emacs --init-directory=/Users/tmhourglass/config/sorvin-emacs
+ecfg                      # 列出所有配置，* 是当前默认
+ecfg run sorvin-emacs     # 临时用这套启动，不改默认
+ecfg use sorvin-emacs     # 切成默认（改 ~/.emacs.d 软链，Emacs.app 也生效）
+#+end_src
+
+不用切换器就直接指定目录：
+
+#+begin_src sh
+emacs --init-directory="$HOME/config/emacs-config/sorvin-emacs"
 #+end_src
 
 首次启动会自动从 GNU ELPA / NonGNU ELPA / MELPA 安装缺少的包，需要联网；
 装完 `M-x restart-emacs` 或重开一次，启动时间才是稳定值。
 
-** 3. 想长期使用时
+** 3. 长期使用
 
-把这套配置当主配置，二选一：
+=ecfg use sorvin-emacs= 之后，=~/.emacs.d= 就指向本目录，直接跑 =emacs= 或双击
+Emacs.app 都是这套配置。想换回去随时 =ecfg use <别的名字>=，包和会话状态各自独立，
+不会互相污染。
 
-- 保留目录，启动时总带上 `--init-directory`（推荐，和你已有的多套配置并存）
-- 或者备份现有 `~/.emacs.d` 后，把本目录内容复制过去
+切之前 =ecfg status= 看一眼软链指向，确认没指到空的或已删除的目录。
 
 * 目录结构
 
