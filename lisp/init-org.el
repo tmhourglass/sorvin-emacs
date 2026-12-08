@@ -62,5 +62,19 @@
         org-modern-tag t
         org-modern-block-fringe nil))
 
+;;; 折叠快捷键：evil 的 normal 状态把 TAB 绑成了 evil-jump-forward，
+;;; 不处理的话在 org 里按 TAB 是"跳到上一个跳转点"，不会折叠标题。
+;;; 这里用 buffer-local 的 state 键位（优先级高于全局 state map）把 TAB 还给 org。
+(defun sorvin/org-evil-keys ()
+  "在 org buffer 里恢复 TAB 的折叠语义。"
+  (when (bound-and-true-p evil-mode)
+    (evil-local-set-key 'normal (kbd "TAB") #'org-cycle)
+    (evil-local-set-key 'normal (kbd "<tab>") #'org-cycle)
+    (evil-local-set-key 'normal (kbd "S-TAB") #'org-shifttab)
+    ;; vim 的 za：切换当前子树的折叠状态
+    (evil-local-set-key 'normal (kbd "z a") #'org-cycle)))
+
+(add-hook 'org-mode-hook #'sorvin/org-evil-keys)
+
 (provide 'init-org)
 ;;; init-org.el ends here

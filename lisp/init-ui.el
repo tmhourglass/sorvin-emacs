@@ -131,5 +131,17 @@ org / markdown 的标题面继承自 outline-N，两边一起设才能保证一�
 (add-hook 'prog-mode-hook #'display-line-numbers-mode)
 (add-hook 'conf-mode-hook #'display-line-numbers-mode)
 
+;;; 启动时窗口最大化
+;; 用 'maximized 而不是 'fullboth：铺满屏幕可用区域（留出菜单栏和 Dock），
+;; 不进入 macOS 原生全屏，切换 Space 和 Cmd-Tab 都还是熟悉的节奏。
+;; 挂在 window-setup-hook 且深度 -90，保证比欢迎界面的重新居中先跑，
+;; 否则欢迎界面会按启动时的默认宽度（80 列）算居中，位置会偏。
+(defun sorvin/frame-maximize ()
+  "把首帧最大化到屏幕可用区域；非图形环境（终端里跑）跳过。"
+  (when (display-graphic-p)
+    (set-frame-parameter nil 'fullscreen 'maximized)))
+
+(add-hook 'window-setup-hook #'sorvin/frame-maximize -90)
+
 (provide 'init-ui)
 ;;; init-ui.el ends here
