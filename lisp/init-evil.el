@@ -14,6 +14,12 @@
 
 ;;; Code:
 
+;; general 的 definer 是个宏，定义它必须发生在「编译期」，
+;; 否则字节编译后的 (sorvin/leader ...) 会被当成普通函数调用，
+;; 运行时报 Invalid function: sorvin/leader。
+(eval-and-compile
+  (require 'general))
+
 ;;; ---------------- evil 本体 ----------------
 (use-package evil
   :ensure t
@@ -91,89 +97,99 @@
 ;;; ---------------- SPC leader ----------------
 (use-package general
   :ensure t
-  :demand t
-  :config
+  :demand t)
+
+(eval-and-compile
   (general-create-definer sorvin/leader
     :keymaps '(normal visual motion)   ; 只在这些状态生效，insert 不受影响
-    :prefix "SPC")
+    :prefix "SPC"))
 
-  (sorvin/leader
-    ;; 最高频
-    "SPC" #'execute-extended-command
-    "."   #'find-file
-    ","   #'consult-buffer
-    "x"   #'embark-act
+(sorvin/leader
+  ;; 最高频
+  "SPC" #'execute-extended-command
+  "."   #'find-file
+  ","   #'consult-buffer
+  "x"   #'embark-act
 
-    ;; 文件
-    "f" '(:ignore t :which-key "文件")
-    "ff" #'find-file
-    "fr" #'consult-recent-file
-    "fs" #'save-buffer
-    "fS" #'write-file
-    "fy" (lambda () (interactive)
-           (if-let ((path (or buffer-file-name default-directory)))
-               (progn (kill-new path) (message "已复制：%s" path))
-             (user-error "当前 buffer 没有对应文件")))
+  ;; 选中与字号
+  "v" #'sorvin/expand-region        ; 连续按可逐级扩大选区（visual 里 C-- 往回缩）
+  "=" #'text-scale-increase
+  "-" #'text-scale-decrease
+  "0" #'sorvin/reset-text-scale
 
-    ;; buffer
-    "b" '(:ignore t :which-key "buffer")
-    "bb" #'consult-buffer
-    "bd" #'kill-current-buffer
-    "bi" #'ibuffer
-    "bR" #'revert-buffer
+  ;; 文件
+  "f" '(:ignore t :which-key "文件")
+  "ff" #'find-file
+  "fr" #'consult-recent-file
+  "fs" #'save-buffer
+  "fS" #'write-file
+  "fd" #'dired-jump                 ; 当前文件所在目录，dired 打开
+  "fy" (lambda () (interactive)
+         (if-let ((path (or buffer-file-name default-directory)))
+             (progn (kill-new path) (message "已复制：%s" path))
+           (user-error "当前 buffer 没有对应文件")))
 
-    ;; 搜索
-    "s" '(:ignore t :which-key "搜索")
-    "ss" #'consult-line
-    "sg" #'consult-ripgrep
-    "si" #'consult-imenu
+  ;; buffer
+  "b" '(:ignore t :which-key "buffer")
+  "bb" #'consult-buffer
+  "bd" #'kill-current-buffer
+  "bi" #'ibuffer
+  "bR" #'revert-buffer
+  "bf" #'sorvin/reveal-in-finder    ; 当前 buffer 的目录，Finder 打开
 
-    ;; 项目
-    "p" '(:ignore t :which-key "项目")
-    "pp" #'project-switch-project
-    "pf" #'project-find-file
-    "pb" #'project-switch-to-buffer
-    "pg" #'consult-ripgrep
-    "pc" #'project-compile
-    "pk" #'project-kill-buffers
+  ;; 搜索
+  "s" '(:ignore t :which-key "搜索")
+  "ss" #'consult-line               ; 输入后按 C-l 可切到 avy 标号跳行
+  "sg" #'consult-ripgrep            ; 从当前目录（项目里自动用项目根）
+  "sp" #'sorvin/search-project      ; 强制项目根，不在项目里会报错
+  "si" #'consult-imenu
 
-    ;; git
-    "g" '(:ignore t :which-key "git")
-    "gg" #'magit-status
-    "gG" #'magit-dispatch
-    "gl" #'magit-log-current
-    "gb" #'magit-blame
-    "gd" #'magit-diff
+  ;; 项目
+  "p" '(:ignore t :which-key "项目")
+  "pp" #'project-switch-project
+  "pf" #'project-find-file
+  "pb" #'project-switch-to-buffer
+  "pg" #'consult-ripgrep
+  "pc" #'project-compile
+  "pk" #'project-kill-buffers
 
-    ;; 窗口（复用已有的 transient 菜单）
-    "w" #'sorvin/window-menu
+  ;; git
+  "g" '(:ignore t :which-key "git")
+  "gg" #'magit-status
+  "gG" #'magit-dispatch
+  "gl" #'magit-log-current
+  "gb" #'magit-blame
+  "gd" #'magit-diff
 
-    ;; 终端
-    "t" '(:ignore t :which-key "终端")
-    "tt" #'sorvin/vterm-here
-    "tp" #'sorvin/run-pi
-    "te" #'eat
-    "ts" #'shell
+  ;; 窗口（复用已有的 transient 菜单）
+  "w" #'sorvin/window-menu
 
-    ;; org
-    "o" '(:ignore t :which-key "org")
-    "oa" #'org-agenda
-    "oc" #'org-capture
-    "ol" #'org-store-link
+  ;; 终端
+  "t" '(:ignore t :which-key "终端")
+  "tt" #'sorvin/vterm-here
+  "tp" #'sorvin/run-pi
+  "te" #'eat
+  "ts" #'shell
 
-    ;; 帮助
-    "h" '(:ignore t :which-key "帮助")
-    "hf" #'describe-function
-    "hv" #'describe-variable
-    "hk" #'describe-key
-    "hm" #'describe-mode
-    "hb" #'embark-bindings
+  ;; org
+  "o" '(:ignore t :which-key "org")
+  "oa" #'org-agenda
+  "oc" #'org-capture
+  "ol" #'org-store-link
 
-    ;; 其他
-    "d" #'sorvin/dashboard
-    "r" #'sorvin/reload-config
-    "q" '(:ignore t :which-key "退出")
-    "qq" #'save-buffers-kill-terminal))
+  ;; 帮助
+  "h" '(:ignore t :which-key "帮助")
+  "hf" #'describe-function
+  "hv" #'describe-variable
+  "hk" #'describe-key
+  "hm" #'describe-mode
+  "hb" #'embark-bindings
+
+  ;; 其他
+  "d" #'sorvin/dashboard
+  "r" #'sorvin/reload-config
+  "q" '(:ignore t :which-key "退出")
+  "qq" #'save-buffers-kill-terminal)
 
 (provide 'init-evil)
 ;;; init-evil.el ends here

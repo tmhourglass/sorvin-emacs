@@ -113,5 +113,50 @@
   :init
   (setq jinx-languages "en_US"))
 
+;;; ---------------- 项目内搜索 ----------------
+(defun sorvin/search-project ()
+  "在项目根目录下做 ripgrep 搜索。
+和 SPC s g 的区别：这里强制从 git 根目录开始，不在项目里就明确报错，
+不会悄悄退化成「从当前目录搜」。"
+  (interactive)
+  (let ((root (locate-dominating-file default-directory ".git")))
+    (unless root
+      (user-error "当前 buffer 不在 git 项目里，用 SPC s g 搜当前目录"))
+    (consult-ripgrep root)))
+
+;;; ---------------- consult-line 里用 avy 挑行 ----------------
+;; 用法：SPC s s 输入关键词 → 按 C-l → 原文窗口上每个匹配行出现标号 → 按标号直达。
+;; 省掉"在 minibuffer 里上下翻结果"的过程，和 SPC j l 的按键体验一致。
+(defun sorvin/consult-line-avy ()
+  "把 consult-line 里当前的搜索词交给 avy 打标号。"
+  (interactive)
+  (require 'avy)                        ; avy-jump 在 avy.el 里，不 require 就没有
+  (let* ((pattern (minibuffer-contents-no-properties))
+         (win (minibuffer-selected-window)))
+    (when (string-blank-p pattern)
+      (user-error "先输入要搜的内容"))
+    (unless (window-live-p win)
+      (user-error "找不到原来的窗口"))
+    ;; abort-recursive-edit 会直接跳出，后面的代码不会执行，
+    ;; 所以把跳转排进定时器，等 minibuffer 关掉、窗口状态恢复后再跑。
+    (run-at-time
+     0 nil
+     (lambda ()
+       (when (window-live-p win)
+         (select-window win)
+         (let ((avy-all-windows nil))   ; 只标当前窗口，别串到别的窗口去
+           (avy-jump (regexp-quote pattern))))))
+    (abort-recursive-edit)))
+
+(defun sorvin/consult-line-avy-setup ()
+  "只在 consult-line 的 minibuffer 里把 C-l 换成 avy 跳转。
+用 copy-keymap 是为了不污染全局的 minibuffer 键位表。"
+  (when (eq this-command 'consult-line)
+    (let ((map (copy-keymap (or (current-local-map) (make-sparse-keymap)))))
+      (define-key map (kbd "C-l") #'sorvin/consult-line-avy)
+      (use-local-map map))))
+
+(add-hook 'minibuffer-setup-hook #'sorvin/consult-line-avy-setup)
+
 (provide 'init-edit)
 ;;; init-edit.el ends here

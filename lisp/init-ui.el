@@ -143,5 +143,14 @@ org / markdown 的标题面继承自 outline-N，两边一起设才能保证一�
 
 (add-hook 'window-setup-hook #'sorvin/frame-maximize -90)
 
+;;; 字号缩放
+;; text-scale 只影响当前 buffer（每个 buffer 独立），这符合"临时放大看一段"的用法；
+;; 想全局改动就改 init-ui.el 里的字体高度。
+(defun sorvin/reset-text-scale ()
+  "把当前 buffer 的字号恢复默认。"
+  (interactive)
+  (text-scale-set 0)
+  (message "字号已复位"))
+
 (provide 'init-ui)
 ;;; init-ui.el ends here
