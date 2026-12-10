@@ -180,6 +180,11 @@
   "oc" #'org-capture
   "ol" #'org-store-link
 
+  ;; 外观：主题 / 非当前窗口压暗
+  "T" '(:ignore t :which-key "外观")
+  "Tt" #'sorvin/switch-theme
+  "Td" #'sorvin/dimmer-toggle
+
   ;; 帮助
   "h" '(:ignore t :which-key "帮助")
   "hf" #'describe-function

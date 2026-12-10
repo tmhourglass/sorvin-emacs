@@ -106,6 +106,129 @@ early-init 阶段 GUI 框架还没建，`ns-system-appearance' 不存在，只�
       (eq 0 (ignore-errors
               (call-process "defaults" nil nil nil "read" "-g" "AppleInterfaceStyle")))))
 
+;;; ---------- 可选主题清单 ----------
+;; 每项 :light / :dark 两个变体，跟随 macOS 明暗自动取一个。
+;; 除了 modus，其余都是第三方包：tomorrow 来自 purcell（MELPA），lazycat 来自
+;; manateelazycat（GitHub，package-vc 安装）。它们只在被选中时才 load-theme。
+(defconst sorvin/theme-presets
+  '((modus             :label "modus（默认）"       :light modus-operandi        :dark modus-vivendi)
+    (tomorrow          :label "tomorrow"          :light sanityinc-tomorrow-day :dark sanityinc-tomorrow-night)
+    (tomorrow-blue     :label "tomorrow blue（固定深色）"     :fixed sanityinc-tomorrow-blue)
+    (tomorrow-eighties :label "tomorrow eighties（固定深色）" :fixed sanityinc-tomorrow-eighties)
+    (lazycat           :label "lazycat"           :light lazycat-light          :dark lazycat-dark))
+  "可选主题预设：id → (:label 名字 :light 浅色变体 :dark 深色变体)。
+带 :fixed 的是单主题，不跟随系统明暗（tomorrow 的 blue / eighties 只有深色版）。")
+
+(defconst sorvin/theme-choice-file
+  (expand-file-name "var/theme-choice.eld" user-emacs-directory)
+  "上次选的主题预设，启动时靠它直接加载，不必进 init-ui。")
+
+(defun sorvin/theme-choice ()
+  "读上次选中的主题预设 id；没有则用 modus。"
+  (or (and (file-readable-p sorvin/theme-choice-file)
+           (ignore-errors
+             (with-temp-buffer
+               (insert-file-contents sorvin/theme-choice-file)
+               (plist-get (read (current-buffer)) :preset))))
+      'modus))
+
+(defun sorvin/theme-for (preset dark)
+  "PRESET 在 DARK 外观下该用哪个主题符号；:fixed 的单主题不看明暗。"
+  (let ((spec (alist-get preset sorvin/theme-presets)))
+    (or (plist-get spec :fixed)
+        (plist-get spec (if dark :dark :light)))))
+
+(defun sorvin/contrast-color (bg)
+  "给背景色 BG 挑一个读得清的前景色（黑或白）。
+early-init 阶段颜色后端还没起来，`color-name-to-rgb' 会报 numberp nil，
+所以 #RRGGBB 直接按十六进制自己算，其它写法再退回去问 Emacs。"
+  (let* ((hex (and (stringp bg)
+                   (string-prefix-p "#" bg)
+                   (= 7 (length bg))))
+         (rgb (if hex
+                  (list (/ (string-to-number (substring bg 1 3) 16) 255.0)
+                        (/ (string-to-number (substring bg 3 5) 16) 255.0)
+                        (/ (string-to-number (substring bg 5 7) 16) 255.0))
+                (and (stringp bg) (ignore-errors (color-name-to-rgb bg))))))
+    (if (and rgb (> (+ (* 0.299 (nth 0 rgb)) (* 0.587 (nth 1 rgb)) (* 0.114 (nth 2 rgb)))
+                     0.55))
+        "#000000"
+      "#ffffff")))
+
+(defun sorvin/sanitize-mode-line-specs (theme)
+  "就地修掉 THEME 里模式行的 0.1 字高和前景等于背景的写法。
+必须在 GUI 框架创建之前做：lazycat 这类主题默认让位给 awesome-tray，
+把 mode-line 的前景色设成与背景同色、字高 0.1；等框架建好再改 face，
+Emacs 要重算整帧，实测多花 0.5s。直接改主题记录的 spec 就没这一步。"
+  (dolist (entry (get theme 'theme-settings))
+    (when (and (eq (car entry) 'theme-face)
+               (memq (cadr entry) '(mode-line mode-line-inactive mode-line-emphasis)))
+      (dolist (spec (nth 3 entry))
+        ;; spec 是 (DISPLAY PLIST) 或 (DISPLAY . PLIST)，两种都认。
+        (let* ((tail (cdr spec))
+               (inner (and (consp tail) (null (cdr tail))
+                           (consp (car tail)) (keywordp (car (car tail)))
+                           (car tail)))
+               (plist (or inner tail)))
+          ;; 手工重建 plist 去掉 :height（cl-remf 在 early-init 里会炸）
+          (let (out)
+            (while plist
+              (let ((k (pop plist))
+                    (v (pop plist)))
+                (unless (eq k :height)
+                  (push k out)
+                  (push v out))))
+            (setq plist (nreverse out)))
+          (let ((bg (plist-get plist :background))
+                (fg (plist-get plist :foreground)))
+            (when (and (stringp bg) (stringp fg) (string= fg bg))
+              ;; early-init 阶段还没有 default frame，`face-attribute` 会报
+              ;; Invalid face，这里只按背景亮度选黑白。
+              (setcar (cdr (plist-member plist :foreground))
+                      (sorvin/contrast-color bg))))
+          (if inner (setcar tail plist) (setcdr spec plist)))))))
+
+(defun sorvin/fix-modeline-visibility ()
+  "把被主题藏起来的模式行救回来。
+有的主题（lazycat 就是）默认把模式行让位给 awesome-tray：前景背景同色、字高 0.1
+缩到看不见。统一恢复成正常字号；前景和背景撞色时再补一个可读的前景，
+背景仍用主题的强调色。"
+  ;; early-init 阶段没有 default frame，face-attribute 会报 Invalid face，
+  ;; 那种情况下交给 `sorvin/sanitize-mode-line-specs' 事先改好 spec 就够了。
+  (ignore-errors
+    (dolist (face '(mode-line mode-line-inactive mode-line-emphasis))
+      (when (facep face)
+        ;; 字高必须是 unspecified：0.1 那种会把模式行压没，还得多算一次字体
+        (set-face-attribute face nil :height 'unspecified)
+        (let ((fg (face-attribute face :foreground nil 'default))
+              (bg (face-attribute face :background nil 'default)))
+          (when (and (stringp fg) (stringp bg) (string= fg bg))
+            (set-face-attribute face nil
+                                :foreground (or (and (eq face 'mode-line-inactive)
+                                                     (ignore-errors
+                                                       (face-attribute 'shadow :foreground nil 'default)))
+                                                (sorvin/contrast-color bg)))))))))
+
+(defvar sorvin/theme-preset nil
+  "当前生效的主题预设 id。")
+
+(defun sorvin/apply-theme (preset)
+  "按系统明暗启用 PRESET 的主题，并把它记成当前预设。
+已经启用同一个主题时不重复 disable/load，切主题不会闪。"
+  (let ((theme (sorvin/theme-for preset (sorvin/system-dark-p))))
+    (when (and theme (not (memq theme custom-enabled-themes)))
+      (mapc #'disable-theme (copy-sequence custom-enabled-themes))
+      (condition-case err
+          (progn
+            ;; 先只把主题读进来（不启用），改完模式行的 spec 再启用，
+            ;; 这样框架创建时拿到的就是可读的模式行。
+            (load-theme theme t t)
+            (sorvin/sanitize-mode-line-specs theme)
+            (enable-theme theme))
+        (error (message "加载主题 %s 失败：%s" theme (error-message-string err)))))
+    (sorvin/fix-modeline-visibility)
+    (setq sorvin/theme-preset preset)))
+
 ;; modus 的构造选项也必须在 load-theme 之前绑定：defcustom 不覆盖已绑定的值。
 (setq modus-themes-bold-constructs t       ; 关键词、函数名用粗体
       modus-themes-italic-constructs t     ; 注释、文档串用斜体
@@ -116,10 +239,18 @@ early-init 阶段 GUI 框架还没建，`ns-system-appearance' 不存在，只�
 
 ;; early-init 阶段 macOS 的字体后端还没起来（find-font / font-family-list 全返回 nil），
 ;; 没法探测本机装了什么，所以只认上一次启动存下的结果；首次运行由 init-ui 探测后写入。
+;; 主题同理：这里只有 package-user-dir 下的目录名，还没有 package-initialize，
+;; 所以要自己把 elpa/ 的每个包目录挂到 load-path（lazycat 的主题文件要 require
+;; lazycat-theme）和 custom-theme-load-path（load-theme 靠它找文件）。
+(dolist (dir (ignore-errors (directory-files package-user-dir t "\\`[^.]")))
+  (when (file-directory-p dir)
+    (add-to-list 'load-path dir)
+    (add-to-list 'custom-theme-load-path dir)))
+
 (when (eq initial-window-system 'ns)
   (when-let* ((family (sorvin/cached-font)))
     (sorvin/apply-font family))
-  (load-theme (if (sorvin/system-dark-p) 'modus-vivendi 'modus-operandi) t))
+  (sorvin/apply-theme (sorvin/theme-choice)))
 
 ;;; 7. macOS 键位约定：Command = super，Option = meta
 (when (eq system-type 'darwin)

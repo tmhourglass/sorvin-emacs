@@ -54,7 +54,7 @@ Emacs.app 都是这套配置。想换回去随时 =ecfg use <别的名字>=，�
 | =early-init.el= | GC、文件名句柄、界面框架、包源、macOS 键位 |
 | =init.el= | 入口：初始化包系统、按顺序 require 模块、报告启动耗时 |
 | =lisp/init-basic.el= | 编码、备份收进 =var/=、交互习惯、会话记忆 |
-| =lisp/init-ui.el= | 字体、modus 主题与配色微调、极简模式行 |
+| =lisp/init-ui.el= | 字体、主题预设与切换、配色微调、dimmer、极简模式行 |
 | =lisp/init-edit.el= | vertico / orderless / marginalia / consult / embark / corfu / cape / jinx |
 | =lisp/init-prog.el= | treesit-auto、eglot、apheleia、python、sql、markdown |
 | =lisp/init-git.el= | magit、diff-hl |
@@ -241,8 +241,43 @@ leader **只在 normal / visual / motion 生效**，insert 状态里空格还是
 
 * 配色与主题
 
-整体只用内置 modus（=modus-vivendi= / =modus-operandi=），跟随 macOS 明暗自动切换，
-没有任何硬编码色值，所以换主题不会出现花屏或对不上的情况。
+五套预设，随时切换，切换结果记在 =var/theme-choice.eld=，下次启动直接生效：
+
+| 预设 | 主题 | 说明 |
+|------+------+------|
+| =modus= | =modus-operandi= / =modus-vivendi= | 默认，跟随系统明暗 |
+| =tomorrow= | =sanityinc-tomorrow-day= / =-night= | purcell 的 tomorrow 配色，跟随明暗 |
+| =tomorrow-blue= | =sanityinc-tomorrow-blue= | 固定深蓝，不随明暗变 |
+| =tomorrow-eighties= | =sanityinc-tomorrow-eighties= | 固定暗色，80 年代终端风 |
+| =lazycat= | =lazycat-light= / =lazycat-dark= | 懒猫主题，跟随明暗 |
+
+- =SPC T t=：选一个预设（minibuffer 里列 id 和中文说明）
+- =SPC T d=：开关 dimmer（非当前窗口压暗）
+- 命令也可以直接 =M-x sorvin/switch-theme=，带参数时跳过选单，如 =(sorvin/switch-theme 'tomorrow)=
+
+** 为什么切换不花启动时间
+
+主题相关的三件事全在 =early-init.el= 里、框架创建之前完成：按 =var/theme-choice.eld=
+读回上次的预设、=load-theme=、以及模式行的 spec 修补。实测 =load-theme= 本身只占
+0.05s；放在 =init-ui= 里做才是灾难——框架建好后再 load 或改 face，Emacs 要重算整帧，
+macOS 上要 0.6–0.7s。
+
+=lazycat= 例外：它的主题文件里有约 1000 条 face 规格，启用后建帧时要多花
+0.3s 左右的 CPU（本机 0.65s → 0.98s）。主题本身加载仍只有 0.04s，多出来的开销在
+建帧阶段，配置层面省不掉；想守住启动速度就留在 =tomorrow= 或 =modus=。
+
+** lazycat 的模式行
+
+=lazycat= 默认把模式行让位给 awesome-tray：=mode-line= 的前景色和背景色写成同一个值、
+字高 0.1，等于把模式行藏起来。配置里的 =sorvin/sanitize-mode-line-specs= 在
+=enable-theme= 之前直接改主题的 face 规格（去掉字高、把同色前景换成对比色），
+所以框架建出来第一次就是可读的，不需要事后 =set-face-attribute= 再重算一遍。
+浅色下模式行是黑字压在 =#51afef= 上，深色下是白字。
+
+** dimmer
+
+=SPC T d= 开关。空闲 0.8s 后才 =require= 并开启，不进启动路径；
+压暗程度 =dimmer-fraction= 0.28，只调前景色（=:foreground=），背景色不动。
 
 ** 开了哪些构造选项
 
@@ -271,8 +306,9 @@ leader **只在 normal / visual / motion 生效**，insert 状态里空格还是
 路径与边框继承 =shadow=，启动耗时继承 =font-lock-constant-face=。
 好处是明暗切换、换主题都不用改一行代码。
 
-想换别的主题也可以，把 =init-ui.el= 里 =sorvin/sync-theme= 中的
-=modus-vivendi= / =modus-operandi= 换成自己的主题名即可，face 微调会自动跟随。
+想加自己的主题：在 =early-init.el= 的 =sorvin/theme-presets= 里加一项
+（=:light= / =:dark= 或在 =:fixed= 上写死），=SPC T t= 的选单会自动带上它；
+face 微调（=sorvin/tune-faces=、=sorvin/tune-headings=）在切换后自动重跑。
 
 * 几个需要你知道的取舍
 
@@ -280,8 +316,8 @@ leader **只在 normal / visual / motion 生效**，insert 状态里空格还是
   想换看 =lisp/init-lsp-bridge.el= 顶部三步说明。
 - *apheleia 而不是 format-all*：apheleia 只在保存时同步调用外部格式化器，不引入额外抽象；
   没装 ruff/sqlfluff 时会静默跳过，不报错。
-- *不装 UI 美化包*：模式行手写、主题用内置 modus、跟随系统明暗，
-  省掉 nerd-icon 字体和一堆启动开销。
+- *不装 UI 美化包*：模式行手写，主题只装了三套（modus 内置、tomorrow、lazycat），
+  没有 nerd-icon 图标字体，也没有 modeline 框架。
 - *SQL 默认按 hive*：MaxCompute 语法最接近，写 MySQL 时 =M-x sql-set-product= 切一下。
 - *org 目录在 =~/org=*：不想用这个路径就改 =init-org.el= 里的 =sorvin/org-dir=。
 

@@ -29,10 +29,6 @@ QUIET 非 nil 时不打印消息。"
 
 (sorvin/sync-font)
 
-;;; ---------------- 主题：选项与首次加载在 early-init ----------------
-;; modus-themes-* 必须在 load-theme 之前 setq，所以那几行连同首次 load-theme
-;; 一起放在 early-init.el；这里只负责"系统明暗变了就换主题"和 face 微调。
-
 ;;; ---------------- 主题之外的细节微调 ----------------
 (defun sorvin/tune-faces ()
   "在主题加载之后微调零散 face，全部用继承，明暗两套都协调。"
@@ -68,32 +64,88 @@ org / markdown 的标题面继承自 outline-N，两边一起设才能保证一�
           (when (facep face)
             (set-face-attribute face nil :height height)))))))
 
-;;; 主题：跟随 macOS 明暗自动切换（Emacs 29+）
-(defun sorvin/sync-theme (&rest _)
-  "根据系统外观对齐主题，并重新应用 face 微调。
-启动时 early-init 已经按系统外观载入过主题，这里只在明暗真的变了时才切换。"
-  (let* ((dark (and (boundp 'ns-system-appearance)
-                    (eq ns-system-appearance 'dark)))
-         (theme (if dark 'modus-vivendi 'modus-operandi)))
-    (unless (memq theme custom-enabled-themes)
-      (mapc #'disable-theme (copy-sequence custom-enabled-themes))
-      (load-theme theme t))
-    (sorvin/tune-faces)
-    (sorvin/tune-headings)))
+;;; ---------------- 主题：预设、切换 ----------------
+;; 可选清单（sorvin/theme-presets）、上次的选择（var/theme-choice.eld）和首次
+;; load-theme 都在 early-init —— 框架创建之前定主题才不花时间。
+;; 这里只做三件事：切主题的命令、系统明暗变化时的对齐、以及切完之后的 face 微调。
 
+(defun sorvin/switch-theme (&optional preset)
+  "切换主题预设（见 `sorvin/theme-presets'），并记住选择，下次启动直接生效。"
+  (interactive)
+  (let* ((alist (mapcar (lambda (cell)
+                          (let ((id (car cell)))
+                            (cons (format "%-16s %s" id (plist-get (cdr cell) :label)) id)))
+                        sorvin/theme-presets))
+         (current (or sorvin/theme-preset (sorvin/theme-choice)))
+         (id (or preset
+                 (cdr (assoc (completing-read "主题：" alist nil t nil nil
+                                              (car (rassq current alist)))
+                             alist)))))
+    (when id
+      (sorvin/apply-theme id)
+      (sorvin/tune-faces)
+      (sorvin/tune-headings)
+      (make-directory (file-name-directory sorvin/theme-choice-file) t)
+      (with-temp-file sorvin/theme-choice-file
+        (prin1 (list :preset id) (current-buffer)))
+      (when (called-interactively-p 'interactive)
+        (message "主题：%s（%s）" id
+                 (plist-get (alist-get id sorvin/theme-presets) :label))))))
+
+(defun sorvin/sync-theme (&rest _)
+  "系统明暗变了就换成本预设的另一个变体，别的什么都不动。"
+  (sorvin/apply-theme (or sorvin/theme-preset (sorvin/theme-choice)))
+  (sorvin/tune-faces)
+  (sorvin/tune-headings))
+
+;; 启动时 early-init 已经载好主题，这里只补 face 微调与标题字号
 (sorvin/sync-theme)
 
 ;; org / markdown 晚于主题加载时，标题字号补设一次
 (with-eval-after-load 'org (sorvin/tune-headings))
 (with-eval-after-load 'markdown-mode (sorvin/tune-headings))
 
-;; 系统外观变化时自动切换
+;; 系统外观变化时自动切换明暗变体
 (when (boundp 'ns-system-appearance-change-functions)
   (add-hook 'ns-system-appearance-change-functions #'sorvin/sync-theme))
 
 ;; 手动 M-x modus-themes-toggle 之后也要跟上
 (when (boundp 'modus-themes-after-load-theme-hook)
   (add-hook 'modus-themes-after-load-theme-hook #'sorvin/tune-faces))
+
+;;; ---------------- 非当前窗口压暗（dimmer） ----------------
+;; 只在选中的 window 里保持原色，其余窗口的缓冲区压暗一档，眼睛好跟。
+;; 不在启动路径上加载：启动完成、空闲 0.8s 后才 require + 开启。
+(defun sorvin/dimmer-autostart ()
+  "空闲后自动开启 dimmer。"
+  (when (require 'dimmer nil t)
+    (dimmer-mode 1)))
+
+(defun sorvin/dimmer-toggle ()
+  "手动开关 dimmer。"
+  (interactive)
+  (if (require 'dimmer nil t)
+      (dimmer-mode 'toggle)
+    (user-error "dimmer 没装")))
+
+;; 主题包本身不需要在启动时加载，装上即可让 load-theme 找到
+(use-package color-theme-sanityinc-tomorrow
+  :ensure t
+  :defer t)
+
+;; lazycat 不在 MELPA，走 package-vc 从 GitHub 装
+(use-package lazycat-theme
+  :vc (:url "https://github.com/manateelazycat/lazycat-theme")
+  :defer t)
+
+(use-package dimmer
+  :ensure t
+  :defer t
+  :init
+  ;; 0.28 足够区分主次，又不会把非当前窗口压到看不清
+  (setq dimmer-fraction 0.28
+        dimmer-adjustment-mode :foreground)
+  (run-with-idle-timer 0.8 nil #'sorvin/dimmer-autostart))
 
 ;;; 模式行：极简，但保留 flymake / eglot 的状态信息
 (setq-default

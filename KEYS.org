@@ -43,6 +43,15 @@
 | ~-~ | 缩小字号 |
 | ~0~ | 缩放中→复位字号；没缩放→行首（保持 vim 手感） |
 
+* 外观（SPC T）
+
+| 键 | 作用 |
+|----+------|
+| =SPC T t= | 切换主题预设（modus / tomorrow / tomorrow-blue / tomorrow-eighties / lazycat） |
+| =SPC T d= | 开关 dimmer：非当前窗口压暗，只留当前窗口原色 |
+
+切换结果自动记进 =var/theme-choice.eld=，下次启动直接生效，不用再选。
+
 * 终端与 Agent（C-c t）
 
 | 键 | 作用 |
@@ -73,6 +82,7 @@
 | =SPC j= | 跳转 | =SPC o= | org |
 | =SPC e= | 编辑 | =SPC h= | 帮助 |
 | =SPC w= | 窗口菜单 | =SPC q= | 退出 |
+| =SPC T= | 外观（主题 / dimmer） |  |  |
 
 ** 顶层
 
