@@ -199,6 +199,8 @@
   "Tn" #'sorvin/toggle-appearance
   "Ta" #'sorvin/follow-system-appearance
   "Td" #'sorvin/dimmer-toggle
+  "Th" #'sorvin/holo-toggle
+  "TH" #'sorvin/holo-restart
 
   ;; 帮助
   "h" '(:ignore t :which-key "帮助")

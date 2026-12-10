@@ -49,6 +49,7 @@
                   init-window
                   init-tools
                   init-dashboard
+                  init-holo
                   init-keys
                   init-evil
                   init-text))   ; evil 之后：要往 leader 上挂编辑键

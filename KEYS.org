@@ -62,6 +62,8 @@
 | =SPC T a= | 恢复跟随 macOS 系统明暗 |
 | =SPC T t= | 切换主题预设（modus / tomorrow / tomorrow-blue / tomorrow-eighties / solarized / lazycat） |
 | =SPC T d= | 开关 dimmer：非当前窗口压暗，只留当前窗口原色 |
+| =SPC T h= | 开关 holo-layer（窗口描边那套 Qt 覆盖层），状态记进 =var/holo-layer.eld= |
+| =SPC T H= | 重启 holo-layer 的 Python 进程（卡住 / 改了 Python 侧时用） |
 
 主题和明暗偏好都记进 =var/theme-choice.eld=（=:preset= / =:appearance=），
 下次启动直接生效；固定成深色后第一帧就是深色。
