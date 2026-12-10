@@ -71,18 +71,29 @@ Emacs.app 都是这套配置。想换回去随时 =ecfg use <别的名字>=，�
 
 * 启动速度是怎么保住的
 
-1. 重活全部延迟：=use-package-always-defer t=，只有带 =:demand t= 的包在启动时加载
-   （补全前端、corfu、cape、jinx 这些轻量件，外加 evil）。
-2. evil 是唯一"重"的常驻包：实测 =require evil= 约 0.23s，evil-collection 初始化约 0.02s，
-   general / which-key 各约 0.01s；init-text 里的 surround + commentary 常驻约 0.05s。
-   加 evil 之前总启动约 0.6s，现在约 0.95s。
-   这台机器的 Emacs 是 emacsformacosx 构建，=native-comp-available-p= 为 nil（不带 libgccjit），
-   所以只有字节码、没有 .eln，这部分开销省不掉。
-2. 大头按需触发：magit、vterm、eglot、org、markdown 都是 =:bind= / =:hook= / =:commands=
-   触发才加载。
-3. 启动期 GC 几乎不触发，启动完成后自动收紧到 32MB；=file-name-handler-alist= 同理。
-4. 没有装 modeline 美化包、没有装图标库，模式行是手写的 format。
-5. 备份/自动保存全部写进 =var/=，不拖慢首次保存。
+实测基线（emacsformacosx 构建，=native-comp-available-p= 为 nil，只有字节码）：
+=emacs-init-time= 从 2.4–3.1s 降到 1.8–2.0s；从双击图标到窗口可用约 2.5s，
+其中约 0.7s 是 macOS 应用启动本身的固定开销（=emacs -Q= 也躲不掉）。
+
+1. 外观必须赶在框架创建之前定。字体和主题如果等 GUI 框架建好再设，Emacs 要把整帧的
+   face 重算一遍，实测各要 0.6–0.7s。现在 =early-init.el= 里就把 modus 主题载好、
+   字体定好，框架创建时一次到位。
+2. 字体探测只能吃缓存。=early-init= 阶段 macOS 的字体后端还没起来，=find-font= 一律
+   返回 nil，所以启动时读 =var/font-choice.eld=（上次探测到的字体）直接设；
+   探测和写缓存放在 =init-ui=，只在首次启动或字体被卸载时才真正做一次。
+3. 重活全部延迟：=use-package-always-defer t=，常驻的只有补全栈
+   （vertico / orderless / marginalia / embark / consult / corfu / cape）、
+   evil + general，以及 wgrep。evil 约 0.38s，是常驻项里最贵的一块。
+4. 大头按需触发：magit、vterm、eglot、org、markdown 都是 =:bind= / =:hook= /
+   =:commands= 触发才加载。
+5. 启动期 GC 几乎不触发，启动完成后收紧到 32MB；=file-name-handler-alist= 同理。
+6. =package-quickstart= 试过：把 34 个 =*-autoloads.el= 合成一个 248K 的文件，
+   加载成本基本打平，还多一步要手动 refresh，所以保持关闭。
+7. 没有装 modeline 美化包、没有图标库，模式行是手写的 format；备份/自动保存全写进 =var/=。
+
+*别给 =early-init.el= / =init.el= 生成 =.elc=*=：Emacs 默认会挑编译过的版本跑，
+=.elc= 一陈旧，实际执行的还是旧代码（排查启动问题时最容易踩的坑）。
+仓库里 =*.elc= 都在 =.gitignore= 里，=lisp/= 下的模块编不编译都行。
 
 自己查慢在哪：
 

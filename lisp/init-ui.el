@@ -7,41 +7,31 @@
 
 ;;; Code:
 
-;;; 字体：挑一个本机真正存在的等宽字体
-(defun sorvin/setup-font ()
-  "按可用性设置默认字体与比例字体。"
-  (let* ((candidates (if (eq system-type 'darwin)
-                         '("JetBrainsMono Nerd Font" "JetBrains Mono" "SF Mono" "Menlo" "Monaco")
-                       '("JetBrainsMono Nerd Font" "JetBrains Mono" "DejaVu Sans Mono")))
-         (height (if (eq system-type 'darwin) 145 120))
-         (family (seq-find (lambda (f) (find-font (font-spec :family f))) candidates)))
-    (when family
-      (set-face-attribute 'default nil :family family :height height)
-      ;; 这两个 face 只换字体家族，绝对不要给 :height。
-      ;; 给了绝对 height（比如 145）之后，凡是落到 fixed-pitch / variable-pitch 的文字
-      ;; 就被钉死在那个像素高度，text-scale 放大缩小时完全不跟。
-      (set-face-attribute 'fixed-pitch nil :family family)
-      (set-face-attribute 'variable-pitch nil
-                          :family (if (eq system-type 'darwin) "SF Pro Text" "Noto Sans")))))
+;;; 字体：真正的设置放在 early-init（框架创建前那份才免费）
+;; 框架建好之后再改字号，Emacs 要重算整帧 face，macOS 上要 0.6s 以上。
+;; 但 early-init 阶段字体后端还没起来，探测不了本机装了什么，只能吃上次的缓存；
+;; 这里负责探测一次、写缓存，顺便纠正字体被卸载之类的情况。
+(defun sorvin/sync-font (&optional quiet)
+  "确认默认字体真的存在；不存在就换成候选里第一个装了的，并把结果写进缓存。
+QUIET 非 nil 时不打印消息。"
+  (when (display-graphic-p)
+    (let* ((current (face-attribute 'default :family))
+           (family (seq-find (lambda (f) (find-font (font-spec :family f)))
+                             sorvin/font-candidates)))
+      (when (and family (not (equal family current)))
+        (sorvin/apply-font family)
+        (unless quiet (message "字体换成 %s" family)))
+      (when (and family (not (equal family (sorvin/cached-font))))
+        (make-directory (file-name-directory sorvin/font-cache-file) t)
+        (with-temp-file sorvin/font-cache-file
+          (prin1 (list :family family) (current-buffer))))
+      family)))
 
-(when (display-graphic-p)
-  (sorvin/setup-font))
+(sorvin/sync-font)
 
-;;; ---------------- modus 主题的构造选项 ----------------
-;; 这五个变量由 modus 在加载主题时才 defcustom 定义，先声明一下避免编译告警。
-(defvar modus-themes-bold-constructs)
-(defvar modus-themes-italic-constructs)
-(defvar modus-themes-mixed-fonts)
-(defvar modus-themes-prompts)
-(defvar modus-themes-completions)
-
-;; 必须在 load-theme 之前赋值：defcustom 不会覆盖已绑定的值，所以 setq 就能生效。
-(setq modus-themes-bold-constructs t       ; 关键词、函数名用粗体
-      modus-themes-italic-constructs t     ; 注释、文档串用斜体
-      modus-themes-mixed-fonts t           ; 正文用比例字体，代码保持等宽
-      modus-themes-prompts '(bold)         ; minibuffer 提示更清晰
-      modus-themes-completions '((matches . (bold))
-                                 (selection . (accented))))
+;;; ---------------- 主题：选项与首次加载在 early-init ----------------
+;; modus-themes-* 必须在 load-theme 之前 setq，所以那几行连同首次 load-theme
+;; 一起放在 early-init.el；这里只负责"系统明暗变了就换主题"和 face 微调。
 
 ;;; ---------------- 主题之外的细节微调 ----------------
 (defun sorvin/tune-faces ()
@@ -80,11 +70,14 @@ org / markdown 的标题面继承自 outline-N，两边一起设才能保证一�
 
 ;;; 主题：跟随 macOS 明暗自动切换（Emacs 29+）
 (defun sorvin/sync-theme (&rest _)
-  "根据系统外观加载对应的 modus 主题，并重新应用 face 微调。"
-  (let ((dark (and (boundp 'ns-system-appearance)
-                   (eq ns-system-appearance 'dark))))
-    (mapc #'disable-theme (copy-sequence custom-enabled-themes))
-    (load-theme (if dark 'modus-vivendi 'modus-operandi) t)
+  "根据系统外观对齐主题，并重新应用 face 微调。
+启动时 early-init 已经按系统外观载入过主题，这里只在明暗真的变了时才切换。"
+  (let* ((dark (and (boundp 'ns-system-appearance)
+                    (eq ns-system-appearance 'dark)))
+         (theme (if dark 'modus-vivendi 'modus-operandi)))
+    (unless (memq theme custom-enabled-themes)
+      (mapc #'disable-theme (copy-sequence custom-enabled-themes))
+      (load-theme theme t))
     (sorvin/tune-faces)
     (sorvin/tune-headings)))
 
