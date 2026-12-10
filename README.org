@@ -318,6 +318,17 @@ brew install tree-sitter tree-sitter-cli
   而这两个 face 之前被设了**绝对** =:height 145=，于是被钉死在那个像素高度。
   现在它们只设字体家族，高度继承 =default=，缩放就跟着走了
 
+** embark 导出（=C-. E=）之后改不了
+先确认是哪个导出：
+
+- =E=（export）→ 标准 grep buffer，按 =C-c C-p= 进 wgrep 就能改，=C-c C-c= 落盘
+- =S=（collect）/ =L=（live）→ =*Embark Collect*= 缓冲区，天生只读，wgrep 也用不上
+
+原来还有第二个坑：=SPC s s=（consult-line）的默认导出是 occur buffer，同样只读。
+现在配置里把 =consult-location= 的导出器换成了 grep 版，
+所以 =SPC s s= 和 =SPC s p= 导出来都是能改的 grep buffer。
+代价是不跨文件的 buffer（比如 =*scratch*=）里搜到的行会被丢掉。
+
 ** 某些包里 vim 键不管用
 evil-collection 只开了 magit / dired / help / info。别的包（比如 proced、elfeed）要手动加：
 

@@ -76,7 +76,13 @@
 (use-package embark-consult
   :ensure t
   :after (embark consult)
-  :hook (embark-collect-mode . consult-preview-at-point-mode))
+  :hook (embark-collect-mode . consult-preview-at-point-mode)
+  :config
+  ;; consult-line（SPC s s）默认导出成 occur buffer：只读，wgrep 也认不了。
+  ;; 换成 grep 版导出，E 出来就是标准 grep buffer，C-c C-p 就能改。
+  ;; 代价：跨文件的搜索才走这条路，非文件 buffer 的行会被丢掉。
+  (setf (alist-get 'consult-location embark-exporters-alist)
+        #'embark-consult-export-location-grep))
 
 ;;; ---------------- buffer 内补全 ----------------
 (use-package corfu

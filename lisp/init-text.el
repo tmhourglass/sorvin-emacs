@@ -71,7 +71,9 @@
 ;; 在 grep/occur 结果里直接编辑，C-c C-c 写回原文件
 (use-package wgrep
   :ensure t
-  :commands (wgrep-change-to-wgrep-mode wgrep-abort-changes)
+  ;; 必须早点加载：wgrep 是在自己被 load 时才把自己挂到 grep-setup-hook 上的。
+  ;; 之前用 :commands 延迟加载，结果是 grep buffer 里 C-c C-p 根本没定义。
+  :demand t
   :init
   (setq wgrep-auto-save-buffer t))
 
