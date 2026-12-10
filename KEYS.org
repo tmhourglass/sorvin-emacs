@@ -35,6 +35,14 @@
 | =M-y= | 从 kill ring 里选粘贴（consult-yank-pop） |
 | =s-s= | 保存（macOS Command+S） |
 
+* 字号（不挂前缀，normal / visual 直接按）
+
+| 键 | 作用 |
+|----+------|
+| ~=~ | 放大字号 |
+| ~-~ | 缩小字号 |
+| ~0~ | 缩放中→复位字号；没缩放→行首（保持 vim 手感） |
+
 * 终端与 Agent（C-c t）
 
 | 键 | 作用 |
@@ -74,10 +82,6 @@
 | =SPC .= | 找文件 |
 | =SPC ,= | 切 buffer |
 | =SPC x= | embark-act |
-| =SPC v= | 扩大选区（连按逐级扩大） |
-| ~SPC =~ | 放大字号 |
-| =SPC -= | 缩小字号 |
-| =SPC 0= | 字号复位 |
 | =SPC d= | 回欢迎界面 |
 | =SPC r= | 重载配置 |
 | =SPC q q= | 退出 Emacs |
@@ -107,9 +111,8 @@
 
 | 键 | 作用 |
 |----+------|
-| =SPC s s= | 当前 buffer 内搜索；输入后按 =C-l= 切到 avy 标号跳行 |
-| =SPC s p= | 项目内全文搜索（强制从 git 根开始） |
-| =SPC s g= | 全文搜索（ripgrep，项目里自动用项目根） |
+| =SPC s s= | 当前 buffer 内搜索；输入后按 =C-l= 打标号跳行（minibuffer 不关） |
+| =SPC s p= | 全文搜索（ripgrep，项目里自动用项目根） |
 | =SPC s i= | 跳函数 / 标题 |
 
 ** 项目 p

@@ -22,7 +22,10 @@
         org-log-done 'time
         org-log-into-drawer t
         org-startup-indented t
-        org-startup-folded 'content
+        ;; nil = 全部展开。'content 会把正文折起来，用 evil 的 j/k 往下走时
+        ;; 光标落进看不见的折叠文本里，表现出来就是「光标没了」，
+        ;; 必须按 TAB 展开才重新可见。想折叠用时按 TAB / za 手动折即可。
+        org-startup-folded nil
         org-hide-emphasis-markers t
         org-return-follows-link t
         org-adapt-indentation nil

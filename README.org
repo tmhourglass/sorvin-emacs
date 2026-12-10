@@ -161,6 +161,14 @@ leader **只在 normal / visual / motion 生效**，insert 状态里空格还是
 - =SPC e a= 是对 =align-regexp= 的轻封装，省掉输入正则那一步
 - evil-matchit 没装：nongnu 上的 tarball 已 404，MELPA 侧取不到，写进配置会直接装包失败
 
+** 字号缩放
+~=~ / ~-~ / ~0~ 直接按，不挂 leader，因为看文档时缩放是高频的随手动作。
+
+- 用的是 =text-scale=，**只影响当前 buffer**，不影响别的文件和下次启动
+- ~0~ 做了分流：正在缩放就复位字号，没缩放就走 vim 的行首。=0= 在 vim 里是行首，
+  直接抢掉会毁手感，所以按情况让路
+- 代价是牺牲了 normal 里的 ~=~（evil-indent）和 ~-~（上一行）；缩进现在用 =C-M-\\=
+
 * 欢迎界面
 
 启动时若没有指定文件，会打开 =*sorvin-dashboard*=：左边框是版本与本次启动耗时，
@@ -297,6 +305,16 @@ brew install tree-sitter tree-sitter-cli
 这是 normal 状态，空格是 leader。按 =i= 进 insert 就能正常打字，=ESC= 回 normal。
 如果是在 minibuffer 里按空格也弹出提示，说明你启用了 evil-collection 的 minibuffer 模块，
 本配置已经关掉（=evil-collection-setup-minibuffer nil=）。
+
+** org 里光标“消失”，或表格不跟着放大
+两个独立的原因，都已处理：
+
+- 光标不见了：之前 =org-startup-folded= 是 ='content=，正文是折起来的，
+  用 =j= / =k= 往下走会走进看不见的折叠文本。现在打开就是全展开，
+  想折叠再按 =TAB= / =za= 手动折
+- 表格字号不跟：=modus-themes-mixed-fonts= 会把正文交给 =fixed-pitch= / =variable-pitch=，
+  而这两个 face 之前被设了**绝对** =:height 145=，于是被钉死在那个像素高度。
+  现在它们只设字体家族，高度继承 =default=，缩放就跟着走了
 
 ** 某些包里 vim 键不管用
 evil-collection 只开了 magit / dired / help / info。别的包（比如 proced、elfeed）要手动加：

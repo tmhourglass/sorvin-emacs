@@ -113,40 +113,40 @@
   :init
   (setq jinx-languages "en_US"))
 
-;;; ---------------- 项目内搜索 ----------------
-(defun sorvin/search-project ()
-  "在项目根目录下做 ripgrep 搜索。
-和 SPC s g 的区别：这里强制从 git 根目录开始，不在项目里就明确报错，
-不会悄悄退化成「从当前目录搜」。"
-  (interactive)
-  (let ((root (locate-dominating-file default-directory ".git")))
-    (unless root
-      (user-error "当前 buffer 不在 git 项目里，用 SPC s g 搜当前目录"))
-    (consult-ripgrep root)))
-
 ;;; ---------------- consult-line 里用 avy 挑行 ----------------
-;; 用法：SPC s s 输入关键词 → 按 C-l → 原文窗口上每个匹配行出现标号 → 按标号直达。
-;; 省掉"在 minibuffer 里上下翻结果"的过程，和 SPC j l 的按键体验一致。
+;; 用法：SPC s s 输入关键词 → 按 C-l → minibuffer 不关，
+;; 原文窗口每个匹配点出现标号 → 按标号，直接落到那一行。
 (defun sorvin/consult-line-avy ()
-  "把 consult-line 里当前的搜索词交给 avy 打标号。"
+  "给 consult-line 当前的搜索词在原文窗口打 avy 标号。
+minibuffer 全程不关：选完标号才用 exit-minibuffer 正常退出搜索。"
   (interactive)
   (require 'avy)                        ; avy-jump 在 avy.el 里，不 require 就没有
   (let* ((pattern (minibuffer-contents-no-properties))
-         (win (minibuffer-selected-window)))
+         (win (minibuffer-selected-window))
+         (mini (active-minibuffer-window)))
     (when (string-blank-p pattern)
       (user-error "先输入要搜的内容"))
-    (unless (window-live-p win)
-      (user-error "找不到原来的窗口"))
-    ;; abort-recursive-edit 会直接跳出，后面的代码不会执行，
-    ;; 所以把跳转排进定时器，等 minibuffer 关掉、窗口状态恢复后再跑。
-    (run-at-time
-     0 nil
-     (lambda ()
-       (when (window-live-p win)
-         (select-window win)
-         (let ((avy-all-windows nil))   ; 只标当前窗口，别串到别的窗口去
-           (avy-jump (regexp-quote pattern))))))
-    (abort-recursive-edit)))
+    (unless (and (window-live-p win) (window-live-p mini))
+      (user-error "找不到原来的窗口和 minibuffer"))
+    (let ((avy-all-windows nil))        ; 只标原窗口，别串到别的窗口去
+      ;; 兜底：万一 avy 在 minibuffer 里出状况，别把整个搜索炸掉
+      (condition-case err
+          (with-selected-window win
+            (avy-jump
+             (regexp-quote pattern)
+             :action
+             ;; 把命中的那一行填成唯一候选再正常退出，
+             ;; 过滤和预览交给 consult 自己收拾，比手动挪 point 稳。
+             (lambda (pos)
+               (let ((line (save-excursion
+                             (goto-char pos)
+                             (buffer-substring-no-properties
+                              (line-beginning-position) (line-end-position)))))
+                 (with-selected-window mini
+                   (delete-minibuffer-contents)
+                   (insert line)
+                   (exit-minibuffer))))))
+        (error (message "avy 标号失败：%s" (error-message-string err)))))))
 
 (defun sorvin/consult-line-avy-setup ()
   "只在 consult-line 的 minibuffer 里把 C-l 换成 avy 跳转。

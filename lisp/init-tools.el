@@ -5,15 +5,22 @@
 (use-package dired
   :ensure nil
   :commands dired
-  :hook (dired-mode . dired-hide-details-mode)
+  :hook (dired-mode . diredfl-mode)      ; 权限位、大小、时间、文件名分别上色
   :init
   ;; macOS 是 BSD ls，不要加 --group-directories-first
-  (setq dired-listing-switches "-alh"
+  ;; -F：目录末尾 /、软链 @、可执行 *，扫一眼就知道是什么
+  (setq dired-listing-switches "-alhF"
         dired-dwim-target t
         dired-recursive-copies 'always
         dired-recursive-deletes 'always
         dired-kill-when-opening-new-dired-buffer t
+        dired-auto-revert-buffer t       ; 再进目录时自动刷新，不用手动 g
         dired-hide-details-hide-symlink-targets nil))
+
+;; 默认显示完整信息（权限/大小/时间）；想只看文件名按 ( 切 dired-hide-details-mode
+(use-package diredfl
+  :ensure t
+  :after dired)
 
 (use-package dired-x
   :ensure nil

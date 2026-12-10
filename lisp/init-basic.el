@@ -37,7 +37,9 @@
 (setq savehist-file (expand-file-name "savehist" sorvin-var-dir)
       recentf-save-file (expand-file-name "recentf" sorvin-var-dir)
       save-place-file (expand-file-name "places" sorvin-var-dir)
-      bookmark-default-file (expand-file-name "bookmarks" sorvin-var-dir))
+      bookmark-default-file (expand-file-name "bookmarks" sorvin-var-dir)
+      ;; project.el 默认往配置根目录写一个 projects 文件，挪进 var/
+      project-list-file (expand-file-name "projects" sorvin-var-dir))
 
 ;;; 交互习惯
 (setq ring-bell-function 'ignore

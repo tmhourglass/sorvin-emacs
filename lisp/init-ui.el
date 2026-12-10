@@ -17,10 +17,12 @@
          (family (seq-find (lambda (f) (find-font (font-spec :family f))) candidates)))
     (when family
       (set-face-attribute 'default nil :family family :height height)
-      (set-face-attribute 'fixed-pitch nil :family family :height height)
+      ;; 这两个 face 只换字体家族，绝对不要给 :height。
+      ;; 给了绝对 height（比如 145）之后，凡是落到 fixed-pitch / variable-pitch 的文字
+      ;; 就被钉死在那个像素高度，text-scale 放大缩小时完全不跟。
+      (set-face-attribute 'fixed-pitch nil :family family)
       (set-face-attribute 'variable-pitch nil
-                          :family (if (eq system-type 'darwin) "SF Pro Text" "Noto Sans")
-                          :height height))))
+                          :family (if (eq system-type 'darwin) "SF Pro Text" "Noto Sans")))))
 
 (when (display-graphic-p)
   (sorvin/setup-font))
@@ -151,6 +153,16 @@ org / markdown 的标题面继承自 outline-N，两边一起设才能保证一�
   (interactive)
   (text-scale-set 0)
   (message "字号已复位"))
+
+(defun sorvin/zero-key ()
+  "0 键：缩放状态下复位字号，否则当 vim 的行首用。
+0 在 vim 里是行首，直接抢掉会毁手感，所以做成按情况分流。"
+  (interactive)
+  (if (bound-and-true-p text-scale-mode)
+      (sorvin/reset-text-scale)
+    (if (fboundp 'evil-beginning-of-line)
+        (evil-beginning-of-line)
+      (back-to-indentation))))
 
 (provide 'init-ui)
 ;;; init-ui.el ends here

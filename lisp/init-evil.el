@@ -104,18 +104,22 @@
     :keymaps '(normal visual motion)   ; 只在这些状态生效，insert 不受影响
     :prefix "SPC"))
 
+;;; ---------------- 字号：直接按 = - 0 ----------------
+;; 不挂 leader，避免每次都要先敲 SPC。
+;; = 和 - 在 normal 里分别是 evil-indent 和上一行，牺牲掉影响不大；
+;; 0 是 vim 的行首，所以交给 sorvin/zero-key 分流（缩放中复位，否则行首）。
+(general-define-key
+ :states '(normal visual)
+ "=" #'text-scale-increase
+ "-" #'text-scale-decrease
+ "0" #'sorvin/zero-key)
+
 (sorvin/leader
   ;; 最高频
   "SPC" #'execute-extended-command
   "."   #'find-file
   ","   #'consult-buffer
   "x"   #'embark-act
-
-  ;; 选中与字号
-  "v" #'sorvin/expand-region        ; 连续按可逐级扩大选区（visual 里 C-- 往回缩）
-  "=" #'text-scale-increase
-  "-" #'text-scale-decrease
-  "0" #'sorvin/reset-text-scale
 
   ;; 文件
   "f" '(:ignore t :which-key "文件")
@@ -139,9 +143,8 @@
 
   ;; 搜索
   "s" '(:ignore t :which-key "搜索")
-  "ss" #'consult-line               ; 输入后按 C-l 可切到 avy 标号跳行
-  "sg" #'consult-ripgrep            ; 从当前目录（项目里自动用项目根）
-  "sp" #'sorvin/search-project      ; 强制项目根，不在项目里会报错
+  "ss" #'consult-line               ; 输入后按 C-l 打标号直接跳行
+  "sp" #'consult-ripgrep            ; 全文搜索，项目里自动用项目根
   "si" #'consult-imenu
 
   ;; 项目

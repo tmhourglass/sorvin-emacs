@@ -16,6 +16,7 @@ custom.el
 # macOS
 .DS_Store
 # 会话状态（已重定向到 var/，这里兜底）
+projects
 history
 recentf
 places
