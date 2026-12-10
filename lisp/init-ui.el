@@ -133,6 +133,10 @@ org / markdown 的标题面继承自 outline-N，两边一起设才能保证一�
   :ensure t
   :defer t)
 
+(use-package color-theme-sanityinc-solarized
+  :ensure t
+  :defer t)
+
 ;; lazycat 不在 MELPA，走 package-vc 从 GitHub 装
 (use-package lazycat-theme
   :vc (:url "https://github.com/manateelazycat/lazycat-theme")

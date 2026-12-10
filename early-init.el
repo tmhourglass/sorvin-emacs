@@ -115,6 +115,7 @@ early-init 阶段 GUI 框架还没建，`ns-system-appearance' 不存在，只�
     (tomorrow          :label "tomorrow"          :light sanityinc-tomorrow-day :dark sanityinc-tomorrow-night)
     (tomorrow-blue     :label "tomorrow blue（固定深色）"     :fixed sanityinc-tomorrow-blue)
     (tomorrow-eighties :label "tomorrow eighties（固定深色）" :fixed sanityinc-tomorrow-eighties)
+    (solarized         :label "solarized"         :light sanityinc-solarized-light :dark sanityinc-solarized-dark)
     (lazycat           :label "lazycat"           :light lazycat-light          :dark lazycat-dark))
   "可选主题预设：id → (:label 名字 :light 浅色变体 :dark 深色变体)。
 带 :fixed 的是单主题，不跟随系统明暗（tomorrow 的 blue / eighties 只有深色版）。")

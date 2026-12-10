@@ -47,7 +47,7 @@
 
 | 键 | 作用 |
 |----+------|
-| =SPC T t= | 切换主题预设（modus / tomorrow / tomorrow-blue / tomorrow-eighties / lazycat） |
+| =SPC T t= | 切换主题预设（modus / tomorrow / tomorrow-blue / tomorrow-eighties / solarized / lazycat） |
 | =SPC T d= | 开关 dimmer：非当前窗口压暗，只留当前窗口原色 |
 
 切换结果自动记进 =var/theme-choice.eld=，下次启动直接生效，不用再选。

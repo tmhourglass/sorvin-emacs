@@ -241,7 +241,7 @@ leader **只在 normal / visual / motion 生效**，insert 状态里空格还是
 
 * 配色与主题
 
-五套预设，随时切换，切换结果记在 =var/theme-choice.eld=，下次启动直接生效：
+六套预设，随时切换，切换结果记在 =var/theme-choice.eld=，下次启动直接生效：
 
 | 预设 | 主题 | 说明 |
 |------+------+------|
@@ -249,6 +249,7 @@ leader **只在 normal / visual / motion 生效**，insert 状态里空格还是
 | =tomorrow= | =sanityinc-tomorrow-day= / =-night= | purcell 的 tomorrow 配色，跟随明暗 |
 | =tomorrow-blue= | =sanityinc-tomorrow-blue= | 固定深蓝，不随明暗变 |
 | =tomorrow-eighties= | =sanityinc-tomorrow-eighties= | 固定暗色，80 年代终端风 |
+| =solarized= | =sanityinc-solarized-light= / =-dark= | purcell 的 solarized，跟随明暗 |
 | =lazycat= | =lazycat-light= / =lazycat-dark= | 懒猫主题，跟随明暗 |
 
 - =SPC T t=：选一个预设（minibuffer 里列 id 和中文说明）
@@ -316,7 +317,7 @@ face 微调（=sorvin/tune-faces=、=sorvin/tune-headings=）在切换后自动�
   想换看 =lisp/init-lsp-bridge.el= 顶部三步说明。
 - *apheleia 而不是 format-all*：apheleia 只在保存时同步调用外部格式化器，不引入额外抽象；
   没装 ruff/sqlfluff 时会静默跳过，不报错。
-- *不装 UI 美化包*：模式行手写，主题只装了三套（modus 内置、tomorrow、lazycat），
+- *不装 UI 美化包*：模式行手写，主题只装了四套（modus 内置、tomorrow、solarized、lazycat），
   没有 nerd-icon 图标字体，也没有 modeline 框架。
 - *SQL 默认按 hive*：MaxCompute 语法最接近，写 MySQL 时 =M-x sql-set-product= 切一下。
 - *org 目录在 =~/org=*：不想用这个路径就改 =init-org.el= 里的 =sorvin/org-dir=。
