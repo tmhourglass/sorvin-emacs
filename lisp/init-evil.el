@@ -135,6 +135,8 @@
   ;; 文件
   "f" '(:ignore t :which-key "文件")
   "ff" #'find-file
+  "fe" #'sorvin/open-init            ; 本配置的 init.el
+  "fE" #'sorvin/open-early-init      ; 改字体、主题加载顺序才动它
   "fr" #'consult-recent-file
   "fs" #'save-buffer
   "fS" #'write-file
@@ -210,7 +212,8 @@
   "d" #'sorvin/dashboard
   "r" #'sorvin/reload-config
   "q" '(:ignore t :which-key "退出")
-  "qq" #'save-buffers-kill-terminal)
+  "qq" #'save-buffers-kill-terminal
+  "qr" #'restart-emacs)
 
 (provide 'init-evil)
 ;;; init-evil.el ends here

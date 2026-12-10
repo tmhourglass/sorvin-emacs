@@ -2,6 +2,11 @@
 
 ;;; Code:
 
+;;; 重启 Emacs：改了 early-init / 字体之类只能重启才生效的东西用
+(use-package restart-emacs
+  :ensure t
+  :defer t)
+
 (use-package dired
   :ensure nil
   :commands dired
@@ -17,7 +22,7 @@
         dired-auto-revert-buffer t       ; 再进目录时自动刷新，不用手动 g
         dired-hide-details-hide-symlink-targets nil))
 
-;; 默认显示完整信息（权限/大小/时间）；想只看文件名按 ( 切 dired-hide-details-mode
+;; 默认显示完整信息（权限/大小/时间）；想只看文件名，用 dired-hide-details-mode 切
 (use-package diredfl
   :ensure t
   :after dired)

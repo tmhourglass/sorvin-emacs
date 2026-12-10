@@ -110,6 +110,7 @@
 | =SPC d= | 回欢迎界面 |
 | =SPC r= | 重载配置 |
 | =SPC q q= | 退出 Emacs |
+| =SPC q r= | 重启 Emacs（改了 early-init、字体这类要重启才生效的东西） |
 
 ** 文件 f
 
@@ -121,6 +122,8 @@
 | =SPC f S= | 另存为 |
 | =SPC f y= | 复制当前文件路径 |
 | =SPC f d= | 在 dired 里打开当前文件所在目录 |
+| =SPC f e= | 打开本配置的 init.el |
+| =SPC f E= | 打开 early-init.el |
 
 ** buffer b
 

@@ -21,6 +21,16 @@
   (load-file (expand-file-name "init.el" user-emacs-directory))
   (message "配置已重载"))
 
+(defun sorvin/open-init ()
+  "打开本配置的 init.el。"
+  (interactive)
+  (find-file (expand-file-name "init.el" user-emacs-directory)))
+
+(defun sorvin/open-early-init ()
+  "打开本配置的 early-init.el。"
+  (interactive)
+  (find-file (expand-file-name "early-init.el" user-emacs-directory)))
+
 (global-set-key (kbd "C-c R") #'sorvin/reload-config)
 
 ;;; macOS：Command+S 保存（其余 Command 组合仍交给系统）
