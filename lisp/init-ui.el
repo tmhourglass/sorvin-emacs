@@ -84,12 +84,15 @@ org / markdown 的标题面继承自 outline-N，两边一起设才能保证一�
   "指定用浅色还是深色，MODE 为 auto / light / dark；立即生效并记住。
 auto 表示恢复跟随 macOS 系统外观。"
   (interactive
-   (list (intern (completing-read "明暗："
-                                  '(("auto 跟随系统") ("light 浅色") ("dark 深色"))
-                                  nil t))))
+   ;; 候选是「light 浅色」这种带说明的串，只取前面那截做符号
+   (list (intern (car (split-string
+                       (completing-read "明暗："
+                                        '("auto 跟随系统" "light 浅色" "dark 深色")
+                                        nil t)
+                       " ")))))
   (let ((mode (if (stringp mode) (intern (car (split-string mode))) mode)))
     (unless (memq mode '(auto light dark))
-      (user-error "只认 auto / light / dark，收到 %s" mode))
+      (user-error "只认 auto / light / dark，收到 %S" mode))
     (sorvin/remember :appearance mode)
     (sorvin/sync-theme)
     (message "明暗：%s（当前主题 %s）"
