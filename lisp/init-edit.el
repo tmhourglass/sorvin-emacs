@@ -18,6 +18,8 @@
         vertico-resize nil)
   :config
   (vertico-mode 1))
+;; 候选标号（C-l）用的是 vertico 自带的 vertico-quick，见文件末尾，
+;; 不用额外装包，也不占用 vertico-map 的键。
 
 (use-package orderless
   :ensure t
@@ -113,50 +115,26 @@
   :init
   (setq jinx-languages "en_US"))
 
-;;; ---------------- consult-line 里用 avy 挑行 ----------------
-;; 用法：SPC s s 输入关键词 → 按 C-l → minibuffer 不关，
-;; 原文窗口每个匹配点出现标号 → 按标号，直接落到那一行。
-(defun sorvin/consult-line-avy ()
-  "给 consult-line 当前的搜索词在原文窗口打 avy 标号。
-minibuffer 全程不关：选完标号才用 exit-minibuffer 正常退出搜索。"
+;;; ---------------- consult-line 里按标号选行 ----------------
+;; 用法：SPC s s 输入关键词 → 按 C-l → 每个候选前面出现标号（a s d f ...）
+;; → 按标号，直接跳到那一行并结束搜索。标号在 minibuffer 里，不用 C-n / C-p。
+;; 实现交给 vertico 自带的 vertico-quick，不再自己算 avy 标号。
+(defun sorvin/consult-line-quick ()
+  "在 consult-line 的 minibuffer 里按标号选候选。"
   (interactive)
-  (require 'avy)                        ; avy-jump 在 avy.el 里，不 require 就没有
-  (let* ((pattern (minibuffer-contents-no-properties))
-         (win (minibuffer-selected-window))
-         (mini (active-minibuffer-window)))
-    (when (string-blank-p pattern)
-      (user-error "先输入要搜的内容"))
-    (unless (and (window-live-p win) (window-live-p mini))
-      (user-error "找不到原来的窗口和 minibuffer"))
-    (let ((avy-all-windows nil))        ; 只标原窗口，别串到别的窗口去
-      ;; 兜底：万一 avy 在 minibuffer 里出状况，别把整个搜索炸掉
-      (condition-case err
-          (with-selected-window win
-            (avy-jump
-             (regexp-quote pattern)
-             :action
-             ;; 把命中的那一行填成唯一候选再正常退出，
-             ;; 过滤和预览交给 consult 自己收拾，比手动挪 point 稳。
-             (lambda (pos)
-               (let ((line (save-excursion
-                             (goto-char pos)
-                             (buffer-substring-no-properties
-                              (line-beginning-position) (line-end-position)))))
-                 (with-selected-window mini
-                   (delete-minibuffer-contents)
-                   (insert line)
-                   (exit-minibuffer))))))
-        (error (message "avy 标号失败：%s" (error-message-string err)))))))
+  (require 'vertico-quick)
+  ;; vertico-quick 自己会处理「没有候选」的情况，这里不用额外判断
+  (vertico-quick-exit))
 
-(defun sorvin/consult-line-avy-setup ()
-  "只在 consult-line 的 minibuffer 里把 C-l 换成 avy 跳转。
+(defun sorvin/consult-line-quick-setup ()
+  "只在 consult-line 的 minibuffer 里把 C-l 换成标号选择。
 用 copy-keymap 是为了不污染全局的 minibuffer 键位表。"
   (when (eq this-command 'consult-line)
     (let ((map (copy-keymap (or (current-local-map) (make-sparse-keymap)))))
-      (define-key map (kbd "C-l") #'sorvin/consult-line-avy)
+      (define-key map (kbd "C-l") #'sorvin/consult-line-quick)
       (use-local-map map))))
 
-(add-hook 'minibuffer-setup-hook #'sorvin/consult-line-avy-setup)
+(add-hook 'minibuffer-setup-hook #'sorvin/consult-line-quick-setup)
 
 (provide 'init-edit)
 ;;; init-edit.el ends here

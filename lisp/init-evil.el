@@ -143,7 +143,7 @@
 
   ;; 搜索
   "s" '(:ignore t :which-key "搜索")
-  "ss" #'consult-line               ; 输入后按 C-l 打标号直接跳行
+  "ss" #'consult-line               ; 输入后按 C-l 用标号选候选
   "sp" #'consult-ripgrep            ; 全文搜索，项目里自动用项目根
   "si" #'consult-imenu
 

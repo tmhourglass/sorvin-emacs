@@ -152,6 +152,8 @@ leader **只在 normal / visual / motion 生效**，insert 状态里空格还是
 
 - evil-surround（=ys= / =cs= / =ds=）+ evil-commentary（=gc= / =gcc=）
 - avy 跳转、expand-region 逐步扩选、iedit 批量改名、wgrep 在搜索结果里直接改
+- =SPC s s= 搜完之后按 =C-l=，候选前面出标号（=a s d f=…），敲一个字母就到那一行；
+  用的是 vertico 自带的 vertico-quick，不用为了这个再装包
 - 一批内置的结构化编辑：复制行、大小写、按分隔符对齐、排序、去重、按正则删留行
 
 按键在 =KEYS.org= 的「编辑」一节。这里记几个取舍：
