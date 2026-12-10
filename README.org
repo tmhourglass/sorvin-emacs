@@ -233,6 +233,7 @@ leader **只在 normal / visual / motion 生效**，insert 状态里空格还是
 
 ** 新窗口的落点
 
+- 窗口按"从上到下、从左到右"编号，=SPC 1=…=SPC 9= 直接切；多窗口时模式行最前面显示当前编号
 - =*Help*= 固定停在右侧 32% 宽的 side window
 - =*compilation*=、=*grep*=、=*xref*=、=*Occur*= 固定停在底部 30% 高
 

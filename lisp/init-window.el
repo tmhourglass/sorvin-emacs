@@ -51,6 +51,12 @@
         (user-error "没有第 %d 个窗口，当前共 %d 个" n (length windows))
       (select-window (nth (1- n) windows)))))
 
+;; 9 个直接命令，给 SPC 1..9 用（数字键没法直接带参数给 interactive）
+(dolist (n (number-sequence 1 9))
+  (defalias (intern (format "sorvin/window-%d" n))
+    `(lambda () (interactive) (sorvin/window-select-by-number ,n))
+    (format "切到第 %d 个窗口（按屏幕位置编号）。" n)))
+
 (defun sorvin/split-right-and-focus ()
   "向右分屏并切到新窗口。"
   (interactive)

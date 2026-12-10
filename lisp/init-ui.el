@@ -190,11 +190,19 @@ auto 表示恢复跟随 macOS 系统外观。"
         dimmer-adjustment-mode :foreground)
   (run-with-idle-timer 0.8 nil #'sorvin/dimmer-autostart))
 
+(defun sorvin/window-badge ()
+  "多窗口时在模式行前面显示当前窗口的编号，和 SPC 数字对应。
+只有一个窗口时不显示，省地方。"
+  (when (and (> (length (window-list nil 'nomini)) 1)
+             (fboundp 'sorvin/window-number))
+    (propertize (format "%d" (sorvin/window-number)) 'face 'bold)))
+
 ;;; 模式行：极简，但保留 flymake / eglot 的状态信息
 (setq-default
  mode-line-format
  '("%e"
    mode-line-front-space
+   (:eval (sorvin/window-badge))
    " "
    (:eval (if (buffer-modified-p)
               (propertize "●" 'face 'warning)

@@ -115,6 +115,17 @@
  "0" #'sorvin/zero-key)
 
 (sorvin/leader
+  ;; 数字：直接切窗口，编号就是模式行最前面那个数
+  "1" #'sorvin/window-1
+  "2" #'sorvin/window-2
+  "3" #'sorvin/window-3
+  "4" #'sorvin/window-4
+  "5" #'sorvin/window-5
+  "6" #'sorvin/window-6
+  "7" #'sorvin/window-7
+  "8" #'sorvin/window-8
+  "9" #'sorvin/window-9
+
   ;; 最高频
   "SPC" #'execute-extended-command
   "."   #'find-file
