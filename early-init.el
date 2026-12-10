@@ -99,12 +99,16 @@
         (plist-get (read (current-buffer)) :family)))))
 
 (defun sorvin/system-dark-p ()
-  "判断 macOS 当前是不是深色外观。
+  "当前该用深色还是浅色。
+手工指定过（`sorvin/appearance-choice' 是 light / dark）就听手工的，否则问 macOS。
 early-init 阶段 GUI 框架还没建，`ns-system-appearance' 不存在，只能问系统。"
-  (or (and (boundp 'ns-system-appearance)
-           (eq ns-system-appearance 'dark))
-      (eq 0 (ignore-errors
-              (call-process "defaults" nil nil nil "read" "-g" "AppleInterfaceStyle")))))
+  (pcase (sorvin/appearance-choice)
+    ('dark t)
+    ('light nil)
+    (_ (or (and (boundp 'ns-system-appearance)
+                (eq ns-system-appearance 'dark))
+           (eq 0 (ignore-errors
+                   (call-process "defaults" nil nil nil "read" "-g" "AppleInterfaceStyle")))))))
 
 ;;; ---------- 可选主题清单 ----------
 ;; 每项 :light / :dark 两个变体，跟随 macOS 明暗自动取一个。
@@ -124,14 +128,23 @@ early-init 阶段 GUI 框架还没建，`ns-system-appearance' 不存在，只�
   (expand-file-name "var/theme-choice.eld" user-emacs-directory)
   "上次选的主题预设，启动时靠它直接加载，不必进 init-ui。")
 
-(defun sorvin/theme-choice ()
-  "读上次选中的主题预设 id；没有则用 modus。"
+(defun sorvin/choice (key &optional default)
+  "读 var/theme-choice.eld 里 KEY 的值；没写过就用 DEFAULT。"
   (or (and (file-readable-p sorvin/theme-choice-file)
            (ignore-errors
              (with-temp-buffer
                (insert-file-contents sorvin/theme-choice-file)
-               (plist-get (read (current-buffer)) :preset))))
-      'modus))
+               (plist-get (read (current-buffer)) key))))
+      default))
+
+(defun sorvin/theme-choice ()
+  "上次选中的主题预设 id；没有则用 modus。"
+  (sorvin/choice :preset 'modus))
+
+(defun sorvin/appearance-choice ()
+  "明暗偏好：auto 跟随 macOS，light / dark 是手工指定。
+手工指定的值优先于系统，`sorvin/system-dark-p' 先看它。"
+  (sorvin/choice :appearance 'auto))
 
 (defun sorvin/theme-for (preset dark)
   "PRESET 在 DARK 外观下该用哪个主题符号；:fixed 的单主题不看明暗。"

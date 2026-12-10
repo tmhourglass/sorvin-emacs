@@ -183,6 +183,8 @@
   ;; 外观：主题 / 非当前窗口压暗
   "T" '(:ignore t :which-key "外观")
   "Tt" #'sorvin/switch-theme
+  "Tn" #'sorvin/toggle-appearance
+  "Ta" #'sorvin/follow-system-appearance
   "Td" #'sorvin/dimmer-toggle
 
   ;; 帮助

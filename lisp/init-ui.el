@@ -69,6 +69,44 @@ org / markdown 的标题面继承自 outline-N，两边一起设才能保证一�
 ;; load-theme 都在 early-init —— 框架创建之前定主题才不花时间。
 ;; 这里只做三件事：切主题的命令、系统明暗变化时的对齐、以及切完之后的 face 微调。
 
+(defun sorvin/remember (&rest plist)
+  "把 PLIST 合并进 var/theme-choice.eld 再写回，不覆盖没提到的键。
+预设和明暗偏好共用这个文件，所以不能直接重写整份。"
+  (let ((saved (list :preset (sorvin/theme-choice)
+                     :appearance (sorvin/appearance-choice))))
+    (while plist
+      (setq saved (plist-put saved (pop plist) (pop plist))))
+    (make-directory (file-name-directory sorvin/theme-choice-file) t)
+    (with-temp-file sorvin/theme-choice-file
+      (prin1 saved (current-buffer)))))
+
+(defun sorvin/set-appearance (mode)
+  "指定用浅色还是深色，MODE 为 auto / light / dark；立即生效并记住。
+auto 表示恢复跟随 macOS 系统外观。"
+  (interactive
+   (list (intern (completing-read "明暗："
+                                  '(("auto 跟随系统") ("light 浅色") ("dark 深色"))
+                                  nil t))))
+  (let ((mode (if (stringp mode) (intern (car (split-string mode))) mode)))
+    (unless (memq mode '(auto light dark))
+      (user-error "只认 auto / light / dark，收到 %s" mode))
+    (sorvin/remember :appearance mode)
+    (sorvin/sync-theme)
+    (message "明暗：%s（当前主题 %s）"
+             (pcase mode ('auto "跟随系统") ('light "浅色") ('dark "深色"))
+             (car custom-enabled-themes))))
+
+(defun sorvin/follow-system-appearance ()
+  "恢复跟随 macOS 系统外观（明暗自动切换）。"
+  (interactive)
+  (sorvin/set-appearance 'auto))
+
+(defun sorvin/toggle-appearance ()
+  "在浅色和深色之间翻转，并固定下来，不再跟随系统。
+想恢复跟随系统用 `sorvin/set-appearance' 传 auto。"
+  (interactive)
+  (sorvin/set-appearance (if (sorvin/system-dark-p) 'light 'dark)))
+
 (defun sorvin/switch-theme (&optional preset)
   "切换主题预设（见 `sorvin/theme-presets'），并记住选择，下次启动直接生效。"
   (interactive)
@@ -85,9 +123,7 @@ org / markdown 的标题面继承自 outline-N，两边一起设才能保证一�
       (sorvin/apply-theme id)
       (sorvin/tune-faces)
       (sorvin/tune-headings)
-      (make-directory (file-name-directory sorvin/theme-choice-file) t)
-      (with-temp-file sorvin/theme-choice-file
-        (prin1 (list :preset id) (current-buffer)))
+      (sorvin/remember :preset id)
       (when (called-interactively-p 'interactive)
         (message "主题：%s（%s）" id
                  (plist-get (alist-get id sorvin/theme-presets) :label))))))

@@ -47,10 +47,13 @@
 
 | 键 | 作用 |
 |----+------|
+| =SPC T n= | 在浅色 / 深色之间翻转，并固定（不再跟随系统） |
+| =SPC T a= | 恢复跟随 macOS 系统明暗 |
 | =SPC T t= | 切换主题预设（modus / tomorrow / tomorrow-blue / tomorrow-eighties / solarized / lazycat） |
 | =SPC T d= | 开关 dimmer：非当前窗口压暗，只留当前窗口原色 |
 
-切换结果自动记进 =var/theme-choice.eld=，下次启动直接生效，不用再选。
+主题和明暗偏好都记进 =var/theme-choice.eld=（=:preset= / =:appearance=），
+下次启动直接生效；固定成深色后第一帧就是深色。
 
 * 终端与 Agent（C-c t）
 

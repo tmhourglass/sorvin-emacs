@@ -256,6 +256,29 @@ leader **只在 normal / visual / motion 生效**，insert 状态里空格还是
 - =SPC T d=：开关 dimmer（非当前窗口压暗）
 - 命令也可以直接 =M-x sorvin/switch-theme=，带参数时跳过选单，如 =(sorvin/switch-theme 'tomorrow)=
 
+** 白天黑夜：跟随系统还是自己定
+
+默认跟随 macOS（=auto=）：=early-init= 里用 =defaults read -g AppleInterfaceStyle= 判断，
+因为那时 =ns-system-appearance= 还不存在；启动后系统切换明暗会触发
+=ns-system-appearance-change-functions= 再对齐一次。
+
+想自己说了算，两个键：
+
+| 键 | 作用 |
+|----+------|
+| =SPC T n= | 在浅色 / 深色之间翻转，并固定下来（不再跟系统） |
+| =SPC T a= | 恢复跟随系统 |
+
+也可以用命令精确指定：=M-x sorvin/set-appearance= 选 auto / light / dark。
+偏好写在 =var/theme-choice.eld= 的 =:appearance= 上，和 =:preset= 共存，互不覆盖：
+
+```
+(:preset tomorrow :appearance dark)
+```
+
+选择在 =early-init= 里就被读到，所以固定成深色后，下次启动第一帧就是深色，不会先白后黑。
+=:fixed= 的单主题（tomorrow-blue / eighties）不受这个开关影响，它们本来就只有一个版本。
+
 ** 为什么切换不花启动时间
 
 主题相关的三件事全在 =early-init.el= 里、框架创建之前完成：按 =var/theme-choice.eld=
