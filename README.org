@@ -415,6 +415,82 @@ Python 侧每个功能模块都在 =__init__= 里用 =get_emacs_vars= 读一次�
   和模式行最前面的编号是两套，只用一套就行。
 
 
+* org：日记 / 笔记 / GTD
+
+沿用原来的目录，只是把 purcell 的 GTD 骨架接上：
+
+| 用途 | 路径 |
+|------+------|
+| 总目录 | =~/org-notes/= |
+| 议程 | =~/org-notes/agenda/*.org= |
+| 笔记 | =~/org-notes/roam/= |
+| 日记 | =~/Documents/journal/YYYY-MM.org= |
+
+议程文件是启动时扫目录得到清单，排除 =all-posts.org=、=readme.org=
+和 =*_archive.org=。往 agenda 目录新加文件后按 =SPC o R= 重扫（或重启），
+否则议程里看不到。
+
+笔记目录没接 org-roam：就是普通 org 文件，靠 =SPC s p= 里的 ripgrep 搜。
+要双向链接再单独装，跟这套 GTD 不冲突。
+
+** 状态机
+
+| 关键字 | 键 | 含义 |
+|--------+----+------|
+| =TODO= | t | 收下的任务，还没想清楚下一步 |
+| =NEXT= | n | 下一步行动，「下一步行动」视图只列这个 |
+| =PROJECT= | p | 需要多个行动才能完成的事，配 =NEXT= 子任务 |
+| =WAITING= | w | 等别人，进入时要填一句等谁 |
+| =DELEGATED= | e | 已交出去 |
+| =HOLD= | h | 暂缓 |
+| =DONE= | d | 完成，记时间 |
+| =CANCELLED= | c | 取消，要填原因 |
+
+原有文件里的 =TODO= / =DONE= / =WAITING= 都还在新关键字表里，不用改老文件。
+
+** 议程：C-c a g
+
+一块看完 GTD 该看的：今天、收件箱、卡住的项目、下一步行动、项目、
+孤立任务、等待中、已委托、暂缓。=C-c a N= 是独立的笔记视图（=NOTE= 标签）。
+议程视图复用当前窗口，开了 sticky（=g= 刷新不走开）和行高亮。
+
+「收件箱」只列 TODO：=inbox.org= 有 =#+FILETAGS: INBOX=，文件里所有条目
+都继承这个标签，所以空容器标题不会占一行。
+
+** 捕获：C-c c
+
+| 键 | 目标 |
+|----+------|
+| =t= | 待办 → =agenda/inbox.org= 的 =* Inbox= 下，=TODO= 打头 |
+| =n= | 笔记 → =agenda/notes.org= 的 =* Quick notes= 下 |
+| =j= | 日记 → 当月日记文件里今天的日期标题下 |
+
+日记这块不能用 org 自带的 =file+datetree=：现有文件是平铺的
+=* 2026-09-01 Tuesday=（不是 年/月/日 三层），所以走 =（function …）= 自己定位。
+有个坑：=function= 目标默认不带 =:target-entry-p=，条目会被当成同级标题插成
+=*= 而不是 =**=；定位函数里显式置上这个标记才落到当天标题下面。
+
+** 时钟：C-c o
+
+| 键 | 作用 |
+|----+------|
+| =C-c o i= | 当前任务开始计时 |
+| =C-c o o= | 停止 |
+| =C-c o j= | 跳到正在计时的任务 |
+| =C-c o l= | 继续上一个任务 |
+| =C-c o d= | 显示各任务累计（=org-clock-display=） |
+| =C-c o r= | 时钟报表 |
+
+正在计时的任务显示在 header-line 上（不放模式行：那里有 dimmer 压暗）。
+计时记录进 =LOGBOOK=，=0:00= 的空记录自动删；退出时保存到
+=var/org-clock-save.el=，下次启动恢复。
+
+** 归档与 refile
+
+- =SPC o a= 打开议程；在议程里 =r= refile，目标最多 5 层，已完成的标题不进候选
+- refile 完自动保存所有 org 文件
+- 完成的任务用 =C-c C-x C-a= 归档到同目录 =<文件名>_archive.org= 的 =* Archive=
+
 * 几个需要你知道的取舍
 
 - *eglot 而不是 lsp-bridge*：eglot 内置、稳定、零维护；lsp-bridge 更快但要跑 Python 后端。
@@ -428,7 +504,9 @@ Python 侧每个功能模块都在 =__init__= 里用 =get_emacs_vars= 读一次�
 - *SQL 默认按 hive*：MaxCompute 语法最接近，写 MySQL 时 =M-x sql-set-product= 切一下。
 - *重启用 restart-emacs*：=SPC q r=。改 =early-init.el=、字体、主题加载顺序这类东西
   重载配置是无效的，只能重启；=SPC f e= / =SPC f E= 直接跳到两个入口文件。
-- *org 目录在 =~/org=*：不想用这个路径就改 =init-org.el= 里的 =sorvin/org-dir=。
+- *org 用现有目录*：=~/org-notes=（议程在 =agenda/=、笔记在 =roam/=）、
+  日记在 =~/Documents/journal=。要换路径改 =init-org.el= 顶部那几个
+  =sorvin/org-*= 常量即可。
 
 * 常见问题
 

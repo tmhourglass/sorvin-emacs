@@ -191,6 +191,9 @@
 | =SPC o a= | org-agenda |
 | =SPC o c= | org-capture |
 | =SPC o l= | org-store-link |
+| =SPC o j= | 打开今天的日记（当月文件 + 当天标题） |
+| =SPC o i= | 打开收件箱 =agenda/inbox.org= |
+| =SPC o R= | 重扫议程目录（新增 org 文件后用） |
 
 ** 帮助 h
 
@@ -261,8 +264,10 @@
 | =TAB= | 折叠 / 展开当前标题（normal 状态已还给 org） |
 | =S-TAB= | 全局折叠 / 展开 |
 | =z a= | 切换当前子树的折叠状态 |
-| =C-c a= | 日程 |
-| =C-c c= | 快速记录（t 待办 / n 笔记 / j 日志） |
+| =C-c a= | 日程（=C-c a g= GTD 总览，=C-c a N= 笔记视图） |
+| =C-c c= | 快速记录（t 待办 / n 笔记 / j 日记） |
+| =C-c o= | 时钟前缀：=i= 开始 / =o= 结束 / =j= 跳到在跑的任务 / =l= 继续上一个 / =d= 累计 / =r= 报表 |
+| =C-c C-x C-a= | 归档当前子树到 =<文件>_archive.org= |
 
 * 窗口菜单 C-c w
 
