@@ -448,6 +448,13 @@ Python 侧每个功能模块都在 =__init__= 里用 =get_emacs_vars= 读一次�
 
 原有文件里的 =TODO= / =DONE= / =WAITING= 都还在新关键字表里，不用改老文件。
 
+怎么切：标题行上 =S-→= / =S-←= 直接前后走（=TODO→NEXT→DONE=，左边是往回），
+或者 =C-c C-t= 之后按首字母直切——因为 =org-use-fast-todo-selection= 设成了
+=expert=，单键就生效、不再弹选择列表；想看清列表就 =C-c C-t RET=。
+切到 =d= 会记时间进 =LOGBOOK=，切到 =w= / =c= 会问一句等谁 / 为什么取消
+（关键字上的 =@= 标记）。带重复器（=+1w=）的任务完成后回到 =NEXT=
+（=org-todo-repeat-to-state=）。议程里 =t= 切当前行，=m= 标记后用 =B t= 批量切。
+
 ** 议程：C-c a g
 
 一块看完 GTD 该看的：今天、收件箱、卡住的项目、下一步行动、项目、
