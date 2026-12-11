@@ -335,51 +335,73 @@ macOS 上要 0.6–0.7s。
 （=:light= / =:dark= 或在 =:fixed= 上写死），=SPC T t= 的选单会自动带上它；
 face 微调（=sorvin/tune-faces=、=sorvin/tune-headings=）在切换后自动重跑。
 
-* holo-layer（Qt 覆盖层）
+* holo-layer（Qt 覆盖层，按需开启）
 
 =manateelazycat/holo-layer= 在 Emacs 之外开一个透明的 Qt 窗口盖在 frame 上，
-用 Python 直接画东西（窗口描边、光标动画、缩进彩虹、大号窗口编号等），
-不占 Emacs 的绘制周期。
+用 Python 直接画东西（窗口描边、光标拖尾、输入动画、缩进彩虹、划词信息、
+窗口角大号数字），不占 Emacs 的绘制周期。
 
-** 怎么装的
+*默认六个功能全关、进程也不启动*：装好了不等于在跑，要用哪个在菜单里点开，
+点开才拉起进程，全关就停掉。
 
-- 不在 MELPA，用 =package-vc= 从 GitHub 装：=elpa/holo-layer/=
-- 依赖一个带 PyQt6 + pyobjc 的 Python。macOS 自带的 =/usr/bin/python3= 和
-  homebrew 的 =python3.14= 都不够，anaconda 那个依赖最全但 Qt 插件加载不起来
-  （=libqcocoa.dylib= 找不到可用路径，=QApplication= 直接 abort）。
-  所以用一个继承 homebrew site-packages 的 venv（=var/，已被 gitignore）：
+** 装了什么
+
+- 包：不在 MELPA，用 =package-vc= 装到 =elpa/holo-layer/=
+- 解释器：=var/holo-venv=，一个继承 homebrew site-packages 的 venv。
+  macOS 自带 =/usr/bin/python3= 没有 PyQt6；homebrew =python3.14= 只有 six；
+  anaconda 那个依赖最全但 Qt 插件加载不起来（=libqcocoa.dylib= 找不到可用路径，
+  =QApplication= 直接 abort）。只有 homebrew 3.12 的 cocoa 平台实测可用。
+  venv 在 =var/= 下，已被 gitignore，重建：
 
 #+begin_src bash
 cd ~/config/emacs-config/sorvin-emacs
 /opt/homebrew/bin/python3.12 -m venv --system-site-packages var/holo-venv
 var/holo-venv/bin/python -m pip install inflect pyobjc
-# 自检：必须打印 platform cocoa
 var/holo-venv/bin/python -c "import AppKit, Quartz, inflect; \
 from PyQt6.QtWidgets import QApplication; \
-print('ok', QApplication([]).platformName())"
+print('ok', QApplication([]).platformName())"   # 必须打印 ok cocoa
 #+end_src
 
-=--system-site-packages= 让 venv 直接复用 homebrew 里已有的 PyQt6 / epc / sexpdata，
-只补下缺的 =pyobjc= 和 =inflect=，不用再下一整套 Qt。
+=--system-site-packages= 让 venv 复用 homebrew 里已有的 PyQt6 / epc / sexpdata，
+只补缺的 =pyobjc= 和 =inflect=，不用再下一整套 Qt（venv 约 32M）。
 
-** 为什么不进启动路径
+** 菜单：SPC T h
 
-它要拉起常驻的 Python + Qt 进程，初始化几百毫秒。配置里包本身 =:defer t=，
-模块只做两件事：=setq= 一批变量、注册一个 idle 1.5s 的定时器
-（=sorvin/holo-enable-later=）。实测 =init-holo= 加载 0.84 ms，
-就绪时间在 1.54–1.58s，和没装时同一水平；进程在启动完成后才出现。
+| 键 | 功能 |
+|----+------|
+| =b= | 窗口描边（当前窗口一道线、非当前窗口外框） |
+| =c= | 光标拖尾 |
+| =t= | 输入动画（打字特效） |
+| =i= | 缩进彩虹 |
+| =p= | 光标处信息（划词，需要 kdic 词典） |
+| =n= | 窗口角大号数字 |
+| =r= | 重启 Python 进程 |
+| =x= | 全部关闭并停止 |
+| =q= / =C-g= | 退出菜单 |
 
-** 开关与持久化
+菜单第一行显示进程状态（运行中 / 未运行）。每项前面 ● 是开、○ 是关，
+按一下切换，菜单不关，可以连着点。=SPC T H= 是重启进程的快捷方式。
 
-=SPC T h= 开/关，=SPC T H= 重启 Python 进程（改了 Python 侧或用着卡住时）。
-开关写进 =var/holo-layer.eld=（=t= / =nil=），下次启动沿用；
-文件不存在按关处理。关闭只删掉 hook 与进程，不卸载包。
+** 为什么改开关要重启进程
 
-默认只开 =holo-layer-enable-window-border=（当前窗口描边，活动
-=#51afef=、非活动 =#3f444a=）。其余全关，要哪个用
-=M-x customize-group RET holo-layer= 打开。注意变量名都带 =enable=：
-=holo-layer-enable-cursor-animation=、=holo-layer-enable-indent-rainbow=、
-=holo-layer-enable-place-info=、=holo-layer-enable-window-number-background=。
+Python 侧每个功能模块都在 =__init__= 里用 =get_emacs_vars= 读一次配置
+（见 =plugin/window_border.py=、=plugin/cursor_animation.py=），之后不再回读，
+所以 elisp 侧改 =defcustom= 不会生效，只能 kill 掉进程重新 start。
+进程重启约 0.3s，画面会闪一下。
+
+为了不让"点三项闪三次"，全部改动攒到菜单退出时统一落地一次
+（=transient-exit-hook= → =sorvin/holo--on-exit=）。
+用着卡住时 =r= 手动重启，=x= 全部关掉。
+
+** 启动开销
+
+模块本身只做：读一个几十字节的状态文件、注册一个 idle 1.5s 定时器。
+全关时定时器到点发现没有开着的功能，直接什么都不做——不会 require 包，
+更不会拉进程。实测 =init-holo= 加载 0.84 ms，就绪时间与装之前同一水平。
+
+状态存 =var/holo-layer.eld=，形如 =((indent-rainbow . t))=；
+旧版本存的 =t= / =nil= 标量不是 alist，按全关处理。
+有功能开着时，下次启动会在 idle 1.5s 后自动恢复。
 
 ** 四条坑
 
@@ -389,8 +411,9 @@ print('ok', QApplication([]).platformName())"
   置空，会把自绘模式行（含窗口编号、修改标记）整套藏掉。
 - *解释器不能靠默认值*：=holo-layer-python-command= 默认是 =python3=，
   在 GUI 环境里会解析到没有 PyQt6 的那个，报错只有一句 ModuleNotFoundError。
-- *大号窗口编号是重复的*：=holo-layer-enable-window-number-background=
-  在窗口角落画红色大数字，和模式行前面的编号重复，默认关掉。
+- *大号窗口编号和模式行编号重复*：=n= 那个在窗口角落画红色大数字，
+  和模式行最前面的编号是两套，只用一套就行。
+
 
 * 几个需要你知道的取舍
 

@@ -199,7 +199,7 @@
   "Tn" #'sorvin/toggle-appearance
   "Ta" #'sorvin/follow-system-appearance
   "Td" #'sorvin/dimmer-toggle
-  "Th" #'sorvin/holo-toggle
+  "Th" #'sorvin/holo-menu
   "TH" #'sorvin/holo-restart
 
   ;; 帮助
