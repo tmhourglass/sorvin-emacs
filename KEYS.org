@@ -191,8 +191,6 @@
 | =SPC o a= | org-agenda |
 | =SPC o c= | org-capture |
 | =SPC o l= | org-store-link |
-| =SPC o j= | 打开今天的日记（当月文件 + 当天标题） |
-| =SPC o R= | 重扫议程目录（新增 org 文件后用） |
 
 ** 帮助 h
 
@@ -263,8 +261,9 @@
 | =TAB= | 折叠 / 展开当前标题（normal 状态已还给 org） |
 | =S-TAB= | 全局折叠 / 展开 |
 | =z a= | 切换当前子树的折叠状态 |
-| =C-c a= | 日程（=C-c a a= 本周、=C-c a t= 今天、=C-c a N= 笔记视图） |
-| =C-c c= | 快速记录（n 笔记 / j 日记） |
+| =C-c a= | 日程（=C-c a a= 本周、=C-c a t= 今天） |
+| =C-c c= | 快速记录（未配模板） |
+| =C-M-<up>= | 跳到上一层元素（段落 / 列表 / 表格） |
 
 * 窗口菜单 C-c w
 

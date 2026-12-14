@@ -59,7 +59,7 @@ Emacs.app 都是这套配置。想换回去随时 =ecfg use <别的名字>=，�
 | =lisp/init-prog.el= | treesit-auto、eglot、apheleia、python、sql、markdown |
 | =lisp/init-git.el= | magit、diff-hl |
 | =lisp/init-terminal.el= | vterm、eat、项目根目录启动 pi |
-| =lisp/init-org.el= | org 设置、capture 模板、org-modern |
+| =lisp/init-org.el= | org 显示与编辑优化、org-modern |
 | =lisp/init-window.el= | 窗口管理菜单、分屏行为、新窗口落点 |
 | =lisp/init-tools.el= | dired、ibuffer |
 | =lisp/init-dashboard.el= | 启动欢迎界面（最近文件 / 项目 / Org 待办） |
@@ -415,48 +415,48 @@ Python 侧每个功能模块都在 =__init__= 里用 =get_emacs_vars= 读一次�
   和模式行最前面的编号是两套，只用一套就行。
 
 
-* org：日记 / 笔记
+* org：显示与编辑优化
 
-只做两件事：写日记、记笔记。GTD 那一套（自定义状态机、收件箱、七块议程
-视图、refile、归档）和时钟都没上，org 用的就是自带关键字 =TODO= / =DONE=
-和默认行为——老文件里的 =TODO= / =DONE= / =WAITING= 原样能看能搜。
+只调外观和编辑手感，不装工作流——没有自定义状态机、议程视图、捕获模板、
+refile、归档，也没有时钟。org 用的就是自带关键字 =TODO= / =DONE=，
+=~/org-notes/= 下的老文件原样能看能搜。
 
-| 用途 | 路径 |
+| 设置 | 效果 |
 |------+------|
-| 总目录 | =~/org-notes/= |
-| 零散 org | =~/org-notes/agenda/*.org= |
-| 笔记 | =~/org-notes/roam/= |
-| 日记 | =~/Documents/journal/YYYY-MM.org= |
+| =org-startup-folded nil= | 打开全展开，evil 的 j/k 不会走进折叠文本里「光标消失」 |
+| =org-startup-indented t= | 按层级缩进 |
+| =org-hide-emphasis-markers t= | =*粗体*= 只显示效果，不显示星号 |
+| =org-ellipsis " ▾"= | 折叠标记换成三角 |
+| =org-src-fontify-natively t= | 源码块按语言高亮 |
+| =org-src-tab-acts-natively t= | 源码块里 TAB 按语言的缩进走，不当折叠键 |
+| =org-confirm-babel-evaluate nil= | 执行源码块不再每次问 |
+| =org-catch-invisible-edits 'show= | 要改折叠/不可见内容时先把那段展开 |
+| =org-image-actual-width nil= | 图片按原始宽度显示 |
+| =org-time-stamp-rounding-minutes '(1 1)= | 插入时间戳按分钟取整，不出现 14:13:27 |
 
-=org-agenda-files= 是启动时扫 =agenda/= 得到清单，排除 =all-posts.org=、
-=readme.org= 和 =*_archive.org=（博客产物和说明文件不该进议程）。往这个
-目录新加文件后按 =SPC o R= 重扫，否则议程里看不到。
+源码块的执行语言：=emacs-lisp= / =python= / =sql= / =shell= / =js=。
 
-笔记目录没接 org-roam：就是普通 org 文件，靠 =SPC s p= 的 ripgrep 搜。
+** 外观：org-modern
 
-** 捕获：C-c c
+标题星号换成实心圆点，表格画框线，列表项目符号变 •/–/◦，TODO 关键字和标签
+加背景色。配色全部跟当前主题走，换主题自动同步（modus / tomorrow / solarized /
+lazycat 都一样）。
 
-| 键 | 目标 |
+** 键位
+
+| 键 | 作用 |
 |----+------|
-| =n= | 笔记 → =agenda/notes.org= 的 =* Quick notes= 下 |
-| =j= | 日记 → 当月日记文件里今天的日期标题下 |
+| =TAB= | 折叠 / 展开当前标题（evil normal 下也能用） |
+| =S-TAB= | 全局折叠 / 展开 |
+| =z a= | 切换当前子树 |
+| =C-M-<up>= | 跳到上一层元素（段落 → 列表 → 表格） |
+| =C-c a= | org-agenda（自带视图：=a= 本周、=t= 今天） |
+| =C-c c= | org-capture（没配模板，需要时现加） |
+| =C-c l= | org-store-link |
 
-日记这块不能用 org 自带的 =file+datetree=：现有文件是平铺的
-=* 2026-09-01 Tuesday=（不是 年/月/日 三层），所以走 =（function …）= 自己定位。
-有个坑：=function= 目标默认不带 =:target-entry-p=，条目会被当成同级标题插成
-=*= 而不是 =**=；定位函数里显式置上这个标记才落到当天标题下面。
-
-** 议程：C-c a N
-
-只留了一个按 =NOTE= 标签扫笔记的视图，其余是 org 自带议程（=C-c a a= 本周、
-=C-c a t= 今天）。=C-c a a= 需要什么看什么，不再拼一块「总览」。
-
-** 顺手用到的
-
-- =SPC o j= 直接跳到今天的日记
-- =SPC o a= / =SPC o c= 分别是 =org-agenda= / =org-capture=
-- =TAB= / =za= 折叠，=S-TAB= 全局折叠（evil normal 下也能用）
-- 标题层级字号、表格、列表由 =org-modern= 接管，配色跟主题走
+TAB 那个是必需品：evil normal 状态把 TAB 绑给了 =evil-jump-forward=，
+不还回去在 org 里按 TAB 是「跳到上一个跳转点」。现在用 buffer-local 的
+state 键位覆盖，优先级高于全局 state map。
 
 * 几个需要你知道的取舍
 
@@ -471,12 +471,8 @@ Python 侧每个功能模块都在 =__init__= 里用 =get_emacs_vars= 读一次�
 - *SQL 默认按 hive*：MaxCompute 语法最接近，写 MySQL 时 =M-x sql-set-product= 切一下。
 - *重启用 restart-emacs*：=SPC q r=。改 =early-init.el=、字体、主题加载顺序这类东西
   重载配置是无效的，只能重启；=SPC f e= / =SPC f E= 直接跳到两个入口文件。
-- *org 只做日记和笔记*：不引入 GTD 流程（状态机 / 收件箱 / 定制议程 / refile /
-  归档）和时钟，这些都得天天维护，不做反而省事。要回去了直接加 =org-todo-keywords=
-  和 =org-agenda-custom-commands= 即可，其它设置不用动。
-- *org 用现有目录*：=~/org-notes=（零散 org 在 =agenda/=、笔记在 =roam/=）、
-  日记在 =~/Documents/journal=。要换路径改 =init-org.el= 顶部那几个
-  =sorvin/org-*= 常量即可。
+- *org 只管显示*：状态机、议程视图、捕获模板、refile、归档、时钟都不配，
+  这些要天天维护，不做反而省事。原文件都在，org 自带功能照常可用。
 
 * 常见问题
 

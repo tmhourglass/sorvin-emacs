@@ -192,8 +192,6 @@
   "oa" #'org-agenda
   "oc" #'org-capture
   "ol" #'org-store-link
-  "oj" #'sorvin/org-open-journal
-  "oR" #'sorvin/org-refresh-agenda-files
 
   ;; 外观：主题 / 非当前窗口压暗
   "T" '(:ignore t :which-key "外观")
