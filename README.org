@@ -415,60 +415,29 @@ Python 侧每个功能模块都在 =__init__= 里用 =get_emacs_vars= 读一次�
   和模式行最前面的编号是两套，只用一套就行。
 
 
-* org：日记 / 笔记 / GTD
+* org：日记 / 笔记
 
-沿用原来的目录，只是把 purcell 的 GTD 骨架接上：
+只做两件事：写日记、记笔记。GTD 那一套（自定义状态机、收件箱、七块议程
+视图、refile、归档）和时钟都没上，org 用的就是自带关键字 =TODO= / =DONE=
+和默认行为——老文件里的 =TODO= / =DONE= / =WAITING= 原样能看能搜。
 
 | 用途 | 路径 |
 |------+------|
 | 总目录 | =~/org-notes/= |
-| 议程 | =~/org-notes/agenda/*.org= |
+| 零散 org | =~/org-notes/agenda/*.org= |
 | 笔记 | =~/org-notes/roam/= |
 | 日记 | =~/Documents/journal/YYYY-MM.org= |
 
-议程文件是启动时扫目录得到清单，排除 =all-posts.org=、=readme.org=
-和 =*_archive.org=。往 agenda 目录新加文件后按 =SPC o R= 重扫（或重启），
-否则议程里看不到。
+=org-agenda-files= 是启动时扫 =agenda/= 得到清单，排除 =all-posts.org=、
+=readme.org= 和 =*_archive.org=（博客产物和说明文件不该进议程）。往这个
+目录新加文件后按 =SPC o R= 重扫，否则议程里看不到。
 
-笔记目录没接 org-roam：就是普通 org 文件，靠 =SPC s p= 里的 ripgrep 搜。
-要双向链接再单独装，跟这套 GTD 不冲突。
-
-** 状态机
-
-| 关键字 | 键 | 含义 |
-|--------+----+------|
-| =TODO= | t | 收下的任务，还没想清楚下一步 |
-| =NEXT= | n | 下一步行动，「下一步行动」视图只列这个 |
-| =PROJECT= | p | 需要多个行动才能完成的事，配 =NEXT= 子任务 |
-| =WAITING= | w | 等别人，进入时要填一句等谁 |
-| =DELEGATED= | e | 已交出去 |
-| =HOLD= | h | 暂缓 |
-| =DONE= | d | 完成，记时间 |
-| =CANCELLED= | c | 取消，要填原因 |
-
-原有文件里的 =TODO= / =DONE= / =WAITING= 都还在新关键字表里，不用改老文件。
-
-怎么切：标题行上 =S-→= / =S-←= 直接前后走（=TODO→NEXT→DONE=，左边是往回），
-或者 =C-c C-t= 之后按首字母直切——因为 =org-use-fast-todo-selection= 设成了
-=expert=，单键就生效、不再弹选择列表；想看清列表就 =C-c C-t RET=。
-切到 =d= 会记时间进 =LOGBOOK=，切到 =w= / =c= 会问一句等谁 / 为什么取消
-（关键字上的 =@= 标记）。带重复器（=+1w=）的任务完成后回到 =NEXT=
-（=org-todo-repeat-to-state=）。议程里 =t= 切当前行，=m= 标记后用 =B t= 批量切。
-
-** 议程：C-c a g
-
-一块看完 GTD 该看的：今天、收件箱、卡住的项目、下一步行动、项目、
-孤立任务、等待中、已委托、暂缓。=C-c a N= 是独立的笔记视图（=NOTE= 标签）。
-议程视图复用当前窗口，开了 sticky（=g= 刷新不走开）和行高亮。
-
-「收件箱」只列 TODO：=inbox.org= 有 =#+FILETAGS: INBOX=，文件里所有条目
-都继承这个标签，所以空容器标题不会占一行。
+笔记目录没接 org-roam：就是普通 org 文件，靠 =SPC s p= 的 ripgrep 搜。
 
 ** 捕获：C-c c
 
 | 键 | 目标 |
 |----+------|
-| =t= | 待办 → =agenda/inbox.org= 的 =* Inbox= 下，=TODO= 打头 |
 | =n= | 笔记 → =agenda/notes.org= 的 =* Quick notes= 下 |
 | =j= | 日记 → 当月日记文件里今天的日期标题下 |
 
@@ -477,26 +446,17 @@ Python 侧每个功能模块都在 =__init__= 里用 =get_emacs_vars= 读一次�
 有个坑：=function= 目标默认不带 =:target-entry-p=，条目会被当成同级标题插成
 =*= 而不是 =**=；定位函数里显式置上这个标记才落到当天标题下面。
 
-** 时钟：C-c o
+** 议程：C-c a N
 
-| 键 | 作用 |
-|----+------|
-| =C-c o i= | 当前任务开始计时 |
-| =C-c o o= | 停止 |
-| =C-c o j= | 跳到正在计时的任务 |
-| =C-c o l= | 继续上一个任务 |
-| =C-c o d= | 显示各任务累计（=org-clock-display=） |
-| =C-c o r= | 时钟报表 |
+只留了一个按 =NOTE= 标签扫笔记的视图，其余是 org 自带议程（=C-c a a= 本周、
+=C-c a t= 今天）。=C-c a a= 需要什么看什么，不再拼一块「总览」。
 
-正在计时的任务显示在 header-line 上（不放模式行：那里有 dimmer 压暗）。
-计时记录进 =LOGBOOK=，=0:00= 的空记录自动删；退出时保存到
-=var/org-clock-save.el=，下次启动恢复。
+** 顺手用到的
 
-** 归档与 refile
-
-- =SPC o a= 打开议程；在议程里 =r= refile，目标最多 5 层，已完成的标题不进候选
-- refile 完自动保存所有 org 文件
-- 完成的任务用 =C-c C-x C-a= 归档到同目录 =<文件名>_archive.org= 的 =* Archive=
+- =SPC o j= 直接跳到今天的日记
+- =SPC o a= / =SPC o c= 分别是 =org-agenda= / =org-capture=
+- =TAB= / =za= 折叠，=S-TAB= 全局折叠（evil normal 下也能用）
+- 标题层级字号、表格、列表由 =org-modern= 接管，配色跟主题走
 
 * 几个需要你知道的取舍
 
@@ -511,7 +471,10 @@ Python 侧每个功能模块都在 =__init__= 里用 =get_emacs_vars= 读一次�
 - *SQL 默认按 hive*：MaxCompute 语法最接近，写 MySQL 时 =M-x sql-set-product= 切一下。
 - *重启用 restart-emacs*：=SPC q r=。改 =early-init.el=、字体、主题加载顺序这类东西
   重载配置是无效的，只能重启；=SPC f e= / =SPC f E= 直接跳到两个入口文件。
-- *org 用现有目录*：=~/org-notes=（议程在 =agenda/=、笔记在 =roam/=）、
+- *org 只做日记和笔记*：不引入 GTD 流程（状态机 / 收件箱 / 定制议程 / refile /
+  归档）和时钟，这些都得天天维护，不做反而省事。要回去了直接加 =org-todo-keywords=
+  和 =org-agenda-custom-commands= 即可，其它设置不用动。
+- *org 用现有目录*：=~/org-notes=（零散 org 在 =agenda/=、笔记在 =roam/=）、
   日记在 =~/Documents/journal=。要换路径改 =init-org.el= 顶部那几个
   =sorvin/org-*= 常量即可。
 

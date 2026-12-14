@@ -193,7 +193,6 @@
   "oc" #'org-capture
   "ol" #'org-store-link
   "oj" #'sorvin/org-open-journal
-  "oi" (lambda () (interactive) (find-file sorvin/org-inbox-file))
   "oR" #'sorvin/org-refresh-agenda-files
 
   ;; 外观：主题 / 非当前窗口压暗
