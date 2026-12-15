@@ -54,7 +54,7 @@
               :background "#2b2b2b"
               :foreground "#e6e6e6")
 
-        ;; Shift 临时切英文，松开回中文
+        ;; 模拟左 Shift 的键码让 librime 切 ascii 模式；实际按的键是 s-e
         rime-inline-ascii-trigger 'shift-l
 
         ;; 这些场合透传英文：normal/visual 状态、紧跟英文字母之后、
@@ -98,12 +98,30 @@ FORCE 非 nil 时无视 `rime-disable-predicates'，代码里也能打中文。"
   (setq-local input-method-function #'rime-input-method))
 
 (defun sorvin/rime-deactivate ()
-  "在当前 buffer 关闭 rime。"
+  "在当前 buffer 关闭 rime。
+顺手把引擎内部的中英状态复位回中文，免得下次进 insert 还是英文。"
   (interactive)
+  (when (and (bound-and-true-p rime--lib-loaded)
+             (rime--ascii-mode-p))
+    (rime--inline-ascii))
   (when (bound-and-true-p rime-mode)
     (rime-deactivate))
   (setq-local current-input-method nil)
   (kill-local-variable 'rime-disable-predicates))
+
+(defun sorvin/rime-toggle-ascii ()
+  "在 rime 内部切换中英，输入法本身不关。
+想插一个英文词就按一次，打完全再按回来；回 normal 时也会自动复位成中文。"
+  (interactive)
+  (unless (bound-and-true-p rime--lib-loaded)
+    (rime--load-dynamic-module))
+  (rime--inline-ascii)
+  (message "rime：%s" (if (rime--ascii-mode-p) "英文" "中文")))
+
+;; s-e 切中英。只挂到 rime-mode-map，不动 global-map：
+;; s-e 全局本来是 isearch-yank-kill，global-set-key 会把它顶掉。
+;; 挂在 rime-mode-map 上，中文输入时才接管，退出输入法就还原。
+(define-key rime-mode-map (kbd "s-e") #'sorvin/rime-toggle-ascii)
 
 (defun sorvin/rime-toggle ()
   "手动切换 rime 中英文。

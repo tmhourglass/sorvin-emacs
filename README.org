@@ -239,6 +239,24 @@ M-x rime-compile-module
 写中文笔记请用 =*.org= 或 =*.txt=。真要在代码里打中文，按 =C-\= 手动开——
 这个开关会清掉当前 buffer 的 predicates，无视上面所有限制，再按一次关闭。
 
+** 临时打英文
+
+三种，按轻重选：
+
+| 按键 | 效果 | 适用 |
+|------+------+------|
+| 直接打大写 =API= | 走英文候选，空格上屏 | 夹一个缩写、变量名 |
+| =s-e= | rime 内部切英文，再按回中文 | 夹一个英文词或短句 |
+| =C-\= | 关掉输入法，按键交回 Emacs | 整段写英文、写代码 |
+
+=s-e= 只挂在 =rime-mode-map= 上：中文输入时才接管，退出输入法就还原成 Emacs 内置的
+=isearch-yank-kill=，不会把全局键位弄乱。回 normal 时会自动把引擎复位成中文，
+免得下次进 insert 还是英文。
+
+顺带说明"按住 Shift 切英文"这条路在 Emacs 里走不通：Emacs 收不到单独的 Shift 按下事件。
+=rime-inline-ascii-trigger 'shift-l= 只是告诉包"该模拟哪个键码"，总得有个命令去触发它，
+那个命令就是 =s-e= 绑的 =sorvin/rime-toggle-ascii=。
+
 任何 buffer 想手动切，按 =C-\= （=M-x sorvin/rime-toggle= 也行）。键位表见 =KEYS.org=。
 
 * 欢迎界面
