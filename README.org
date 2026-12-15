@@ -54,7 +54,7 @@ Emacs.app 都是这套配置。想换回去随时 =ecfg use <别的名字>=，�
 | =early-init.el= | GC、文件名句柄、界面框架、包源、macOS 键位 |
 | =init.el= | 入口：初始化包系统、按顺序 require 模块、报告启动耗时 |
 | =lisp/init-basic.el= | 编码、备份收进 =var/=、交互习惯、会话记忆 |
-| =lisp/init-ui.el= | 字体、主题预设与切换、配色微调、dimmer、极简模式行 |
+| =lisp/init-ui.el= | 字体、主题预设与切换、配色微调、dimmer、模式行 |
 | =lisp/init-edit.el= | vertico / orderless / marginalia / consult / embark / corfu / cape / jinx |
 | =lisp/init-prog.el= | treesit-auto、eglot、apheleia、python、sql、markdown |
 | =lisp/init-git.el= | magit、diff-hl |
@@ -352,11 +352,30 @@ macOS 上要 0.6–0.7s。
 
 ** lazycat 的模式行
 
-=lazycat= 默认把模式行让位给 awesome-tray：=mode-line= 的前景色和背景色写成同一个值、
-字高 0.1，等于把模式行藏起来。配置里的 =sorvin/sanitize-mode-line-specs= 在
-=enable-theme= 之前直接改主题的 face 规格（去掉字高、把同色前景换成对比色），
-所以框架建出来第一次就是可读的，不需要事后 =set-face-attribute= 再重算一遍。
-浅色下模式行是黑字压在 =#51afef= 上，深色下是白字。
+=lazycat= 默认把模式行让位给 awesome-tray：字高写成 0.1（等于把整行压成一条线）、
+深色变体的底色还用纯绿。两处都得救，否则 buffer 名和主模式根本看不见：
+
+- =sorvin/sanitize-mode-line-specs= 在 =enable-theme= 之前改主题的 face 规格：
+  去掉字高、把同色前景换成对比色。覆盖 =mode-line= / =-inactive= / =-emphasis= /
+  =-buffer-id= / =-highlight= 五个 face —— 前三个是门槛，后两个是 lazycat 单独给
+  buffer 名和鼠标高亮设的 0.1，漏掉哪个那部分字就还是糊的。
+- =sorvin/tune-faces= 事后兜底：底色跟正文几乎同色、或者饱和度超过 0.7（纯绿这种），
+  就换成比正文抬 14 级的灰（非活动窗口抬 7 级）。modus 的灰条、tomorrow 的蓝条
+  都留着，只有 lazycat 深色会换成 =#323333=。
+
+** 模式行长什么样
+
+左起依次是：窗口编号（多窗口时才有）、修改标记、灰色目录 + 加粗文件名、
+主模式名、行号列号、版本控制状态，最后是 flymake / eglot 之类的杂项信息。
+
+```
+ 1 ● lisp/init-ui.el   ELisp   (96,27)    Git:master
+```
+
+- buffer 名用 =mode-line-buffer-id= 加粗，前面挂相对项目根的目录，同名文件一眼能分辨；
+  超过 40 列截断，完整路径在 tooltip 里
+- 主模式名用 =mode-line-emphasis=（主题的强调色），tooltip 给完整的模式符号
+- 不再把主模式塞进 =mode-line-misc-info= 里，所以不会被窄窗口挤掉
 
 ** dimmer
 
@@ -378,7 +397,7 @@ macOS 上要 0.6–0.7s。
 ** 额外微调（=sorvin/tune-faces= 与 =sorvin/tune-headings=）
 
 - 行号压成 shadow 色，当前行只加粗不发亮，不抢正文注意力
-- 模式行去掉 3D 边框，未修改=○（灰）、已修改=●（警示色）
+- 模式行去掉 3D 边框，未修改=○（灰）、已修改=●（警示色）；buffer 名加粗、主模式名上强调色
 - 选区 =:extend t=，复制多行时背景延伸到行尾
 - 分屏分隔线与竖边框统一压暗
 - 标题层级：一级 1.25×、二级 1.15×、三级 1.08×，org / markdown / outline 同步

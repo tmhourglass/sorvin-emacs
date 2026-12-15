@@ -30,6 +30,16 @@ QUIET 非 nil 时不打印消息。"
 (sorvin/sync-font)
 
 ;;; ---------------- 主题之外的细节微调 ----------------
+(defun sorvin/shift-color (color delta)
+  "把 COLOR 的每个通道整体平移 DELTA（-255 到 255），做稳定可控的明暗微差。
+不用 `color-lighten-name'：它按百分比插值，深色底上抬几档几乎没有变化。"
+  (let ((rgb (ignore-errors (color-name-to-rgb color))))
+    (when rgb
+      (apply #'format "#%02x%02x%02x"
+             (mapcar (lambda (c)
+                       (round (* 255 (min 1.0 (max 0.0 (+ c (/ delta 255.0)))))))
+                     rgb)))))
+
 (defun sorvin/tune-faces ()
   "在主题加载之后微调零散 face，全部用继承，明暗两套都协调。"
   ;; 行号：淡一档，当前行加粗不发亮，避免抢注意力
@@ -40,6 +50,22 @@ QUIET 非 nil 时不打印消息。"
   ;; 模式行去掉 3D 边框，和整体扁平风格一致
   (set-face-attribute 'mode-line nil :box nil)
   (set-face-attribute 'mode-line-inactive nil :box nil)
+  ;; 有的主题（lazycat 就是）把模式行底色画成和正文一模一样、或者干脆用纯绿这种
+  ;; 饱和色，配上 0.1 字高，整行就成了一条线，字全糊。底色跟正文几乎同色、
+  ;; 或者饱和度太高时，改成比正文抬一档的灰阶；主题本来配色合适的就不动。
+  (let* ((bg (ignore-errors (face-attribute 'default :background nil t)))
+         (line-bg (ignore-errors (face-attribute 'mode-line :background nil t)))
+         (rgb (and (stringp line-bg) (ignore-errors (color-name-to-rgb line-bg))))
+         (sat (and rgb (- (apply #'max rgb) (apply #'min rgb)))))
+    (when (and (stringp bg) rgb
+               (or (ignore-errors (< (color-distance bg line-bg) 3000))
+                   (> sat 0.7)))
+      (let ((light-p (ignore-errors
+                       (> (apply #'+ (color-name-to-rgb bg)) 1.5))))
+        (set-face-attribute 'mode-line nil
+                            :background (sorvin/shift-color bg (if light-p -14 14)))
+        (set-face-attribute 'mode-line-inactive nil
+                            :background (sorvin/shift-color bg (if light-p -7 7))))))
   ;; 选区延伸到行尾，复制多行时更好看
   (set-face-attribute 'region nil :extend t)
   ;; 分屏分隔线与竖边框压暗
@@ -197,7 +223,39 @@ auto 表示恢复跟随 macOS 系统外观。"
              (fboundp 'sorvin/window-number))
     (propertize (format "%d" (sorvin/window-number)) 'face 'bold)))
 
-;;; 模式行：极简，但保留 flymake / eglot 的状态信息
+;;; 模式行：极简，但 buffer 名和主模式必须一眼看得见
+(defun sorvin/modeline-buffer-name ()
+  "模式行上的 buffer 名：文件名加粗，前面挂一截灰色目录方便区分同名文件。
+太长截断到 40 列，完整路径放 tooltip。"
+  (let* ((file (buffer-file-name))
+         (name (if file (file-name-nondirectory file) (buffer-name)))
+         (dir (when file
+                (let* ((proj (ignore-errors (project-current nil)))
+                       (root (and proj (project-root proj))))
+                  (if root
+                      (file-relative-name (file-name-directory file) root)
+                    (abbreviate-file-name (file-name-directory file))))))
+         (short (if (> (string-width name) 40)
+                    (truncate-string-to-width name 39 nil nil "…")
+                  name)))
+    (concat
+     (when (and dir (not (string= dir "./")) (not (string-empty-p dir)))
+       (propertize dir 'face 'shadow 'mouse-face 'mode-line-highlight))
+     (propertize short
+                 'face 'mode-line-buffer-id
+                 'help-echo (or file (buffer-name))
+                 'mouse-face 'mode-line-highlight))))
+
+(defun sorvin/modeline-mode-name ()
+  "当前主模式的名字，用主题的强调色，tooltip 里给完整的模式符号。"
+  (let ((name (format-mode-line mode-name)))
+    (if (or (null name) (string-empty-p name))
+        ""
+      (propertize name
+                  'face 'mode-line-emphasis
+                  'help-echo (format "%s" major-mode)
+                  'mouse-face 'mode-line-highlight))))
+
 (setq-default
  mode-line-format
  '("%e"
@@ -208,7 +266,9 @@ auto 表示恢复跟随 macOS 系统外观。"
               (propertize "●" 'face 'warning)
             (propertize "○" 'face 'shadow)))
    " "
-   mode-line-buffer-identification
+   (:eval (sorvin/modeline-buffer-name))
+   "   "
+   (:eval (sorvin/modeline-mode-name))
    "   "
    mode-line-position
    (vc-mode ("  " vc-mode))

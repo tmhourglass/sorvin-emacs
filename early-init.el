@@ -176,7 +176,8 @@ early-init 阶段颜色后端还没起来，`color-name-to-rgb' 会报 numberp n
 Emacs 要重算整帧，实测多花 0.5s。直接改主题记录的 spec 就没这一步。"
   (dolist (entry (get theme 'theme-settings))
     (when (and (eq (car entry) 'theme-face)
-               (memq (cadr entry) '(mode-line mode-line-inactive mode-line-emphasis)))
+               (memq (cadr entry) '(mode-line mode-line-inactive mode-line-emphasis
+                                    mode-line-buffer-id mode-line-highlight)))
       (dolist (spec (nth 3 entry))
         ;; spec 是 (DISPLAY PLIST) 或 (DISPLAY . PLIST)，两种都认。
         (let* ((tail (cdr spec))
@@ -210,7 +211,8 @@ Emacs 要重算整帧，实测多花 0.5s。直接改主题记录的 spec 就没
   ;; early-init 阶段没有 default frame，face-attribute 会报 Invalid face，
   ;; 那种情况下交给 `sorvin/sanitize-mode-line-specs' 事先改好 spec 就够了。
   (ignore-errors
-    (dolist (face '(mode-line mode-line-inactive mode-line-emphasis))
+    (dolist (face '(mode-line mode-line-inactive mode-line-emphasis
+                    mode-line-buffer-id mode-line-highlight))
       (when (facep face)
         ;; 字高必须是 unspecified：0.1 那种会把模式行压没，还得多算一次字体
         (set-face-attribute face nil :height 'unspecified)
