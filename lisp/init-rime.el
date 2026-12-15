@@ -1,6 +1,6 @@
 ;;; init-rime.el --- Rime 输入法（emacs-rime） -*- lexical-binding: t; -*-
 
-;; 与系统的鼠须管共用同一套方案（墨澜），但用户目录是独立的：
+;; 与系统的鼠须管共用同一套方案（魔然 moran），但用户目录是独立的：
 ;; LevelDB 的用户词典有独占锁，两个进程同时开 ~/Library/Rime 会报
 ;; "LOCK: Resource temporarily unavailable"，所以这里只软链方案文件，
 ;; build / *.userdb / sync 各自一份。
@@ -10,12 +10,12 @@
 ;;
 ;; 用法：进入 insert 状态自动接中文，回 normal 自动退回英文；
 ;; prog-mode、终端、源码块里始终走英文，中文正文里照常输入。
-;; 任何时候 C-\ 手动切换。
+;; 想在代码里或 *scratch* 里打中文，按 C-\ 手动开，这个开关无视上述限制。
 
 ;;; Code:
 
 (defconst sorvin/rime-source-dir (expand-file-name "~/config/input-method/moran/")
-  "鼠须管的用户目录（墨澜方案），只读地取方案文件。")
+  "鼠须管的用户目录（魔然方案），只读地取方案文件。")
 
 (defconst sorvin/rime-user-dir (expand-file-name "var/rime/" user-emacs-directory)
   "emacs-rime 自己的用户目录。")
@@ -86,11 +86,13 @@
 ;;; 手动开关
 ;; 直接设这三个 buffer 局部量，不走 `activate-input-method'：
 ;; 后者会调用 rime 的激活钩子并顺带刷新候选显示，在非交互场景容易卡住。
-(defun sorvin/rime-activate ()
-  "在当前 buffer 启用 rime。"
-  (interactive)
+(defun sorvin/rime-activate (&optional force)
+  "在当前 buffer 启用 rime。
+FORCE 非 nil 时无视 `rime-disable-predicates'，代码里也能打中文。"
   (unless (bound-and-true-p rime--lib-loaded)
     (rime--load-dynamic-module))
+  (when force
+    (setq-local rime-disable-predicates nil))
   (rime-mode 1)
   (setq-local current-input-method "rime")
   (setq-local input-method-function #'rime-input-method))
@@ -100,14 +102,16 @@
   (interactive)
   (when (bound-and-true-p rime-mode)
     (rime-deactivate))
-  (setq-local current-input-method nil))
+  (setq-local current-input-method nil)
+  (kill-local-variable 'rime-disable-predicates))
 
 (defun sorvin/rime-toggle ()
-  "手动切换 rime 中英文。"
+  "手动切换 rime 中英文。
+从英文切中文时会无视 predicates，所以在代码 buffer 和 *scratch* 里也能用。"
   (interactive)
   (if (equal current-input-method "rime")
       (sorvin/rime-deactivate)
-    (sorvin/rime-activate)))
+    (sorvin/rime-activate t)))
 
 (global-set-key (kbd "C-\\") #'sorvin/rime-toggle)
 

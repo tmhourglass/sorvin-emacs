@@ -65,7 +65,7 @@ Emacs.app 都是这套配置。想换回去随时 =ecfg use <别的名字>=，�
 | =lisp/init-dashboard.el= | 启动欢迎界面（最近文件 / 项目 / Org 待办） |
 | =lisp/init-keys.el= | 全局键位 |
 | =lisp/init-evil.el= | evil 模态编辑、evil-collection 适配、SPC leader |
-| =lisp/init-rime.el= | Rime 拼音输入（emacs-rime），复用鼠须管的墨澜方案 |
+| =lisp/init-rime.el= | Rime 拼音输入（emacs-rime），复用鼠须管的魔然方案 |
 | =lisp/init-text.el= | 编辑增强：surround、commentary、avy、expand-region、iedit、结构化编辑 |
 | =KEYS.org= | 键位速查表（按场景分区，日常查这个） |
 | =lisp/init-lsp-bridge.el= | 可选：用 lsp-bridge 替代 eglot（默认不加载） |
@@ -199,7 +199,7 @@ Emacs 里用的是 emacs-rime 这个包（MELPA 上的 =rime=），它把 librim
 那是 LevelDB 用户词典的独占锁问题：两个进程同时打开同一个 =*.userdb= 会报
 =lock .../LOCK: Resource temporarily unavailable=，emacs-rime 直接起不来。
 
-所以 =init-rime.el= 里建了一个独立用户目录 =var/rime/=，把墨澜目录里除
+所以 =init-rime.el= 里建了一个独立用户目录 =var/rime/=，把魔然目录里除
 =build= / =sync= / =*.userdb= 之外的东西全部软链过去。效果是：改方案、加词表，
 鼠须管和 Emacs 都跟着变；但各自编 build、各自攒词频，互不抢锁，也不会互相污染。
 
@@ -234,6 +234,10 @@ M-x rime-compile-module
 - 紧跟英文字母之后（=abc= 后面接着打还是英文）
 - prog-mode 的代码、org 源码块、字符串内部
 - 终端（vterm / term / eshell / comint）
+
+所以 =*scratch*= 里按 =i= 打的还是英文，因为它是 =lisp-interaction-mode=（elisp 代码）。
+写中文笔记请用 =*.org= 或 =*.txt=。真要在代码里打中文，按 =C-\= 手动开——
+这个开关会清掉当前 buffer 的 predicates，无视上面所有限制，再按一次关闭。
 
 任何 buffer 想手动切，按 =C-\= （=M-x sorvin/rime-toggle= 也行）。键位表见 =KEYS.org=。
 
