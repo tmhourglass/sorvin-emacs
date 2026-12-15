@@ -65,6 +65,7 @@ Emacs.app 都是这套配置。想换回去随时 =ecfg use <别的名字>=，�
 | =lisp/init-dashboard.el= | 启动欢迎界面（最近文件 / 项目 / Org 待办） |
 | =lisp/init-keys.el= | 全局键位 |
 | =lisp/init-evil.el= | evil 模态编辑、evil-collection 适配、SPC leader |
+| =lisp/init-rime.el= | Rime 拼音输入（emacs-rime），复用鼠须管的墨澜方案 |
 | =lisp/init-text.el= | 编辑增强：surround、commentary、avy、expand-region、iedit、结构化编辑 |
 | =KEYS.org= | 键位速查表（按场景分区，日常查这个） |
 | =lisp/init-lsp-bridge.el= | 可选：用 lsp-bridge 替代 eglot（默认不加载） |
@@ -181,6 +182,60 @@ leader **只在 normal / visual / motion 生效**，insert 状态里空格还是
 - ~0~ 做了分流：正在缩放就复位字号，没缩放就走 vim 的行首。=0= 在 vim 里是行首，
   直接抢掉会毁手感，所以按情况让路
 - 代价是牺牲了 normal 里的 ~=~（evil-indent）和 ~-~（上一行）；缩进现在用 =C-M-\\=
+
+* 中文输入（emacs-rime）
+
+Emacs 里用的是 emacs-rime 这个包（MELPA 上的 =rime=），它把 librime 编成一个动态模块，
+直接读鼠须管那套方案，所以词库、自定义短语、模糊音跟系统输入法完全一致。
+
+** 前置条件
+
+- Emacs 带 =MODULES=（本机 30.2 满足，=module-file-suffix= 是 =.dylib=）
+- brew 装的 librime：=brew install librime=
+- 鼠须管本体在 =/Library/Input Methods/Squirrel.app=，方案文件取自它的 =Contents/SharedSupport=
+
+** 为什么不直接指向 ~/Library/Rime
+
+那是 LevelDB 用户词典的独占锁问题：两个进程同时打开同一个 =*.userdb= 会报
+=lock .../LOCK: Resource temporarily unavailable=，emacs-rime 直接起不来。
+
+所以 =init-rime.el= 里建了一个独立用户目录 =var/rime/=，把墨澜目录里除
+=build= / =sync= / =*.userdb= 之外的东西全部软链过去。效果是：改方案、加词表，
+鼠须管和 Emacs 都跟着变；但各自编 build、各自攒词频，互不抢锁，也不会互相污染。
+
+** 首次要编模块
+
+包本身不带二进制，需要编译一次（产物 =elpa/rime-*/librime-emacs.dylib=）：
+
+#+begin_src emacs-lisp
+M-x rime-compile-module
+#+end_src
+
+编完 =M-x rime-restart= 或重启 Emacs。换 Emacs 大版本、升级 brew 的 librime 之后要重编一次。
+
+** 第一次启动会慢一下
+
+新用户目录第一次要部署整套方案（生成 120M 左右的 =build/=），实测第一次要几分钟，
+之后就稳定在 1 秒左右。配置里做了两件事：
+
+- 空闲 2 秒时预热引擎（=rime--load-dynamic-module=），另有 10 秒的兜底定时器
+- 预热只做一次，之后按键直接走
+
+** 候选窗
+
+用 posframe 浮窗显示（竖排、深色），不占 echo area，也不阻塞键盘。想在 minibuffer 里
+输入时（比如搜索框），候选会改用 minibuffer 显示。
+
+** 什么时候自动切中文
+
+进 insert 自动接中文，回 normal 自动退回英文；下面这些场合始终走英文，不抢按键：
+
+- normal / visual 状态
+- 紧跟英文字母之后（=abc= 后面接着打还是英文）
+- prog-mode 的代码、org 源码块、字符串内部
+- 终端（vterm / term / eshell / comint）
+
+任何 buffer 想手动切，按 =C-\= （=M-x sorvin/rime-toggle= 也行）。键位表见 =KEYS.org=。
 
 * 欢迎界面
 

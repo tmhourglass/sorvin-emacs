@@ -4,7 +4,7 @@
 ;; 目录结构：
 ;;   early-init.el    启动前置优化（GC、界面框架、包源）
 ;;   init.el          入口，按顺序 require lisp/ 下的模块
-;;   lisp/init-*.el   按功能拆分：基础 / 外观 / 补全 / 编程 / git / 终端 / org / 工具 / 键位
+;;   lisp/init-*.el   按功能拆分：基础 / 外观 / 补全 / 编程 / git / 终端 / org / 工具 / 键位 / 拼音输入
 ;;
 ;; 试运行（不影响其它配置）：
 ;;   ecfg run sorvin-emacs
@@ -52,6 +52,7 @@
                   init-holo
                   init-keys
                   init-evil
+                  init-rime
                   init-text))   ; evil 之后：要往 leader 上挂编辑键
   (require module))
 
