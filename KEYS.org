@@ -99,7 +99,7 @@
 | =SPC e= | 编辑 | =SPC h= | 帮助 |
 | =SPC 1…9= | 切窗口 | =SPC w= | 窗口菜单 |
 | =SPC q= | 退出 |  |  |
-| =SPC T= | 外观（主题 / dimmer） |  |  |
+| =SPC T= | 外观（主题 / dimmer） | =SPC B= | 书签 |
 
 ** 顶层
 
@@ -136,6 +136,21 @@
 | =SPC b i= | ibuffer |
 | =SPC b R= | 重新读盘 |
 | =SPC b f= | 在 Finder 里打开当前 buffer 所在目录 |
+
+** 书签 B
+
+书签是「记下一个位置，之后一键跳回」，可以跨文件、跨项目。
+和 =SPC b= 取同一个词但大写，因为 =SPC b= 已经被 buffer 占了。
+
+| 键 | 作用 |
+|----+------|
+| =SPC B s= | 给当前位置记一个书签（回车即用文件名命名） |
+| =SPC B j= | 跳转到书签，带内容预览 |
+| =SPC B l= | 书签列表（=bookmark-bmenu-list=，列表里按 =d= 删、=r= 改名、=RET= 跳） |
+| =SPC B d= | 删除一个书签 |
+| =SPC B r= | 给书签改名 |
+
+书签存在 =var/bookmarks=，每次改动立刻落盘，不进 git。
 
 ** 搜索 s
 

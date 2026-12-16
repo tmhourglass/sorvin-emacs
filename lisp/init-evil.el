@@ -202,6 +202,14 @@
   "Th" #'sorvin/holo-menu
   "TH" #'sorvin/holo-restart
 
+  ;; 书签
+  "B" '(:ignore t :which-key "书签")
+  "Bs" #'bookmark-set                  ; 回车即用文件名当书签名
+  "Bj" #'consult-bookmark              ; 跳转，带内容预览
+  "Bl" #'bookmark-bmenu-list           ; 列表里可改、删、跳
+  "Bd" #'bookmark-delete
+  "Br" #'bookmark-rename
+
   ;; 帮助
   "h" '(:ignore t :which-key "帮助")
   "hf" #'describe-function

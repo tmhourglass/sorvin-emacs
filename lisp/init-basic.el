@@ -38,6 +38,8 @@
       recentf-save-file (expand-file-name "recentf" sorvin-var-dir)
       save-place-file (expand-file-name "places" sorvin-var-dir)
       bookmark-default-file (expand-file-name "bookmarks" sorvin-var-dir)
+      ;; 书签一改动就落盘，免得崩溃丢掉刚记的位置
+      bookmark-save-flag 1
       ;; project.el 默认往配置根目录写一个 projects 文件，挪进 var/
       project-list-file (expand-file-name "projects" sorvin-var-dir))
 

@@ -132,7 +132,8 @@ leader **只在 normal / visual / motion 生效**，insert 状态里空格还是
 ** leader 怎么分组
 
 键位全表在 =KEYS.org=。分组逻辑是"按动作对象"而不是按字母表：
-=f= 文件、=b= buffer、=s= 搜索、=p= 项目、=g= git、=t= 终端、=o= org、=h= 帮助，
+=f= 文件、=b= buffer、=s= 搜索、=p= 项目、=g= git、=t= 终端、=o= org、=h= 帮助、
+=B= 书签（大写的 =B=，因为 =b= 给了 buffer），
 =SPC= 顶层只留最常用的几条（=SPC SPC= 执行命令、=SPC .= 找文件、=SPC ,= 切 buffer）。
 
 ** evil-collection 只开了四个模式
