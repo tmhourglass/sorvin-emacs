@@ -546,6 +546,8 @@ lazycat 都一样）。
 | =TAB= | 折叠 / 展开当前标题（evil normal 下也能用） |
 | =S-TAB= | 全局折叠 / 展开 |
 | =z a= | 切换当前子树 |
+| =>>= | 整棵子树降一级（星号多一颗） |
+| =<<= | 整棵子树升一级 |
 | =C-M-<up>= | 跳到上一层元素（段落 → 列表 → 表格） |
 | =C-c a= | org-agenda（自带视图：=a= 本周、=t= 今天） |
 | =C-c c= | org-capture（没配模板，需要时现加） |
@@ -554,6 +556,11 @@ lazycat 都一样）。
 TAB 那个是必需品：evil normal 状态把 TAB 绑给了 =evil-jump-forward=，
 不还回去在 org 里按 TAB 是「跳到上一个跳转点」。现在用 buffer-local 的
 state 键位覆盖，优先级高于全局 state map。
+
+=>>= / =<<= 也是同一个道理：evil 里它们是「整行加 / 减缩进」，而 org 的层级由星号
+决定，缩进只会把标题行推向右边。所以 org buffer 里把它们改绑成
+=org-demote-subtree= / =org-promote-subtree=，子标题跟着一起动。
+只想动当前这一行标题时，用原生的 =M-<right>= / =M-<left>=。
 
 * 几个需要你知道的取舍
 

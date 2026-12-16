@@ -67,12 +67,18 @@
 
 ;;; evil 的 normal 状态把 TAB 绑给了 evil-jump-forward，org 里按 TAB 不折叠。
 ;;; 用 buffer-local 的 state 键位（优先于全局 state map）把 TAB 还给 org。
+;;;
+;;; 同理 >> / << 在 evil 里是「整行加缩进」，但 org 的层级由星号决定，
+;;; 缩进对标题没有任何作用（还会把标题行怼到右边）。
+;;; 这里改成升降整棵子树，等价于原生 M-<right> / M-<left>。
 (defun sorvin/org-evil-keys ()
   (when (bound-and-true-p evil-mode)
     (evil-local-set-key 'normal (kbd "TAB") #'org-cycle)
     (evil-local-set-key 'normal (kbd "<tab>") #'org-cycle)
     (evil-local-set-key 'normal (kbd "S-TAB") #'org-shifttab)
-    (evil-local-set-key 'normal (kbd "z a") #'org-cycle)))
+    (evil-local-set-key 'normal (kbd "z a") #'org-cycle)
+    (evil-local-set-key 'normal (kbd ">>") #'org-demote-subtree)
+    (evil-local-set-key 'normal (kbd "<<") #'org-promote-subtree)))
 
 (add-hook 'org-mode-hook #'sorvin/org-evil-keys)
 
