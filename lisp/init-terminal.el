@@ -42,11 +42,15 @@
                                  (directory-file-name default-directory)))))))
 
 (defun sorvin/run-pi ()
-  "在项目根目录开 vterm 并启动 pi。"
+  "在项目根目录开 vterm 并启动 pi。
+PATH 里没 homebrew 时也能找到（从 Dock 启动的 GUI Emacs 常见），
+所以把 pi 所在目录显式拼进 shell 的 PATH 再启动。"
   (interactive)
-  (unless (executable-find "pi")
-    (user-error "没找到 pi，先按 README 装好 pi CLI"))
-  (let ((default-directory (sorvin/project-root)))
+  (let* ((pi (or (executable-find "pi") "/opt/homebrew/bin/pi"))
+         (bin-dir (file-name-directory pi))
+         (default-directory (sorvin/project-root)))
+    (unless (file-executable-p pi)
+      (user-error "没找到 pi，先按 README 的「pi Agent」一节装好"))
     (vterm (generate-new-buffer-name "pi"))
     (let ((buf (current-buffer)))
       ;; 等 shell 起好再发命令，避免字符丢失
@@ -54,7 +58,8 @@
                    (lambda ()
                      (when (buffer-live-p buf)
                        (with-current-buffer buf
-                         (vterm-send-string "pi")
+                         (vterm-send-string
+                          (format "PATH=%s:$PATH %s" bin-dir pi))
                          (vterm-send-return))))))))
 
 (defvar sorvin/terminal-map

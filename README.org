@@ -193,6 +193,59 @@ leader **只在 normal / visual / motion 生效**，insert 状态里空格还是
   直接抢掉会毁手感，所以按情况让路
 - 代价是牺牲了 normal 里的 ~=~（evil-indent）和 ~-~（上一行）；缩进现在用 =C-M-\\=
 
+* pi Agent（终端里的编码 agent）
+
+=SPC t p= 在项目根目录开 vterm 并启动 =pi=。pi 是 Mario Zechner 那套极简终端 coding agent，
+自带 read / write / edit / bash 四个工具，其余靠扩展。
+
+** 装什么
+
+包已经改名：旧的 =@mariozechner/pi-coding-agent= 在 npm 上标了 deprecated，
+现在用 =@earendil-works/pi-coding-agent=。
+
+#+begin_src sh
+npm install -g --ignore-scripts @earendil-works/pi-coding-agent
+#+end_src
+
+需要 Node 22.19 以上；这台机器是 homebrew 的 Node，装完 =pi= 落在 =/opt/homebrew/bin/pi=。
+=--ignore-scripts= 是官方推荐的装法，跳过 postinstall。
+
+** 配置在哪
+
+全部在 =~/.pi/agent/= 下，不进这个 git 仓库：
+
+| 文件 | 内容 |
+|------+------|
+| =auth.json= | API key，权限 600。现在是 =openrouter= 一把 =sk-or-v1-…= |
+| =settings.json= | =defaultProvider= / =defaultModel= |
+| =models-store.json= | pi 自己缓存的可用模型列表 |
+
+当前默认：=openrouter= + =nvidia/nemotron-3.5-super-vl:free=
+（1M 上下文，支持 thinking 和图片，免费额度）。
+
+#+begin_src json
+{
+  "defaultProvider": "openrouter",
+  "defaultModel": "nvidia/nemotron-3.5-super-vl:free"
+}
+#+end_src
+
+** 常用操作
+
+- 换模型：启动后 =/model=；或改 =settings.json= 的 =defaultModel=
+- 看有哪些模型能用：=pi --list-models= 或 =pi --list-models nemotron= 这种模糊查
+- 查 key 有没有存对：=pi auth check --provider openrouter=，返回 =ready= 就成了
+- 非交互跑一句话：=pi -p "…"=
+- 换 key：=pi auth login openrouter --api-key=（要在真终端里，非 tty 会拒绝）
+
+** 坑
+
+- 免费模型有速率限制，长任务容易中途 429，重跑即可
+- 模型必须支持 tool call 才能读写文件；纯聊天模型只会在那儿说
+- 从 Dock 启动的 GUI Emacs 拿不到 homebrew 的 PATH，所以 =sorvin/run-pi= 会把
+  =pi= 所在目录显式拼进 vterm 的 PATH 再启动，避免 "command not found"
+- =~/.pi/agent/auth.json= 里有明文 key，别提交、别贴到聊天里
+
 * 中文输入（emacs-rime）
 
 Emacs 里用的是 emacs-rime 这个包（MELPA 上的 =rime=），它把 librime 编成一个动态模块，
