@@ -199,6 +199,18 @@
 | =SPC t e= | eat |
 | =SPC t s= | shell |
 
+** vterm 里（不是 leader，是 vterm 自己的键）
+
+vterm 里不启 evil 模态（进 vterm 就是 emacs state），所以 ESC、方向键、=C-a= 这些
+都直接送到终端程序。以下几个是 Emacs 自己要拦的键，用这组转义：
+
+| 键 | 作用 |
+|----+------|
+| =C-c C-c= | 把真正的 =C-c= 发给终端（pi / vim 里中断用的就是它） |
+| =C-c C-e= | 把 =ESC= 发给终端（补全菜单、取消输入） |
+| =C-c C-k= | 按下之后的下一个键原样发送，不经过任何 Emacs keymap（万能兜底） |
+| =C-c C-t= | vterm-copy-mode，进去可以像普通 buffer 一样翻页、复制 |
+
 ** org o
 
 | 键 | 作用 |

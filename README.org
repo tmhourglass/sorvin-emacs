@@ -230,6 +230,21 @@ npm install -g --ignore-scripts @earendil-works/pi-coding-agent
 }
 #+end_src
 
+** 在 vterm 里，Esc 和 C-c 怎么发进去
+
+pi 的 TUI 用 =Esc= 关补全菜单、=C-c= 中断，但这两个键在 Emacs 里都被占着，
+所以 vterm 做了三件事：
+
+- *vterm 里不启用 evil 模态*：进 vterm 就是 emacs state，=Esc= 不再被 evil 拿去退出插入模式，
+  而是原样送给 pi。终端程序要的键，Emacs 不抢
+- *=C-c C-c= 发真正的 =C-c=*：=C-c= 是 Emacs 的保留前缀（vterm 的 =keymap-exceptions= 里有它），
+  想给终端发 =C-c= 就按两下
+- *=C-c C-e= 发 =ESC=*：vterm 没给 ESC 配默认键，这个是自己加的
+- *=C-c C-k= 之后的下一个键原样发送*：任何被 Emacs 抢掉的键，这条都能强行送到终端
+
+副作用：vterm 里 =SPC= 就是空格，不再当 leader，也按不出 =SPC t t= 那套。
+在终端里本来就该这样；要开新终端就切回别的 buffer 再按。
+
 ** 常用操作
 
 - 换模型：启动后 =/model=；或改 =settings.json= 的 =defaultModel=

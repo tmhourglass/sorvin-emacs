@@ -18,7 +18,17 @@
         vterm-kill-buffer-on-exit nil
         vterm-buffer-name-string "vterm: %s")
   :config
-  (setq vterm-shell (or (executable-find "zsh") shell-file-name)))
+  (setq vterm-shell (or (executable-find "zsh") shell-file-name))
+  ;; 终端里不玩模态：ESC 要原样送给 pi / vim / htop。
+  ;; 留在 evil 的 normal/insert 里，ESC 会被 evil 吃掉（退出插入模式），
+  ;; 程序那边永远收不到，pi 的补全菜单就退不出去。
+  (with-eval-after-load 'evil
+    (evil-set-initial-state 'vterm-mode 'emacs))
+  ;; C-c 被 Emacs 当前缀（exceptions 里有），发真 C-c 用 vterm 自带的 C-c C-c；
+  ;; ESC 默认没键，这里补一个 C-c C-e
+  (define-key vterm-mode-map (kbd "C-c C-e") #'vterm-send-escape)
+  ;; 兜底：按 C-c C-k 之后的那个键原样发给终端，不经过 Emacs 任何 keymap
+  (define-key vterm-mode-map (kbd "C-c C-k") #'vterm-send-next-key))
 
 ;;; ---------------- eat（备选） ----------------
 (use-package eat
