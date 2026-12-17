@@ -176,6 +176,15 @@ leader **只在 normal / visual / motion 生效**，insert 状态里空格还是
 - =SPC e a= 是对 =align-regexp= 的轻封装，省掉输入正则那一步
 - evil-matchit 没装：nongnu 上的 tarball 已 404，MELPA 侧取不到，写进配置会直接装包失败
 
+** 拼写检查（jinx）
+
+=jinx= 只挂在 =text-mode= 和 =markdown-mode=（org 是 text-mode 的子模式，所以也包含在内），
+用系统 enchant 后端，不额外起进程。
+
+词典只有 =en_US=，所以中文默认会被当成错字，满屏波浪线。配置里加了一条 predicate
+=sorvin/jinx-skip-cjk=：词里带汉字就跳过检查。结果是**只检查英文**，中文一个字都不标，
+英文写错照样标。改 =jinx-languages= 可以加别的语言，但中文词典在 macOS 上要自己编。
+
 ** 字号缩放
 ~=~ / ~-~ / ~0~ 直接按，不挂 leader，因为看文档时缩放是高频的随手动作。
 

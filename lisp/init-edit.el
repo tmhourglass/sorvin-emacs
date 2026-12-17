@@ -114,12 +114,21 @@
   (add-hook 'completion-at-point-functions #'cape-file))
 
 ;;; ---------------- 拼写 ----------------
+;; 中文笔记里 jinx 用的是 en_US 词典，每个汉字词都被当错字，满屏波浪线。
+;; 加一条 predicate：词里带汉字就跳过，只留英文的拼写检查。
+(defun sorvin/jinx-skip-cjk (start)
+  "词里含中文字符时视为正确，不用检查。START 是词首，point 在词尾。"
+  (and (string-match-p "\\cc" (buffer-substring-no-properties start (point)))
+       t))
+
 (use-package jinx
   :ensure t
   :hook ((text-mode . jinx-mode)
          (markdown-mode . jinx-mode))
   :init
-  (setq jinx-languages "en_US"))
+  (setq jinx-languages "en_US")
+  :config
+  (add-hook 'jinx--predicates #'sorvin/jinx-skip-cjk))
 
 ;;; ---------------- consult-line 里按标号选行 ----------------
 ;; 用法：SPC s s 输入关键词 → 按 C-l → 每个候选前面出现标号（a s d f ...）
