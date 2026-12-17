@@ -348,7 +348,9 @@ M-x rime-compile-module
 实现上没引入 =dashboard.el=，也没用图标字体：
 
 - 布局按 =string-width= 计算，中文按双宽处理，不会错位
-- 首次渲染后挂 =window-setup-hook= 再排一次，保证按真实窗口宽度居中
+- 居中按"这个 buffer 所在窗口"的宽度算，不是 selected window
+- =window-size-change-functions= 里盯着宽度：窗口一变（启动时 frame 从默认 80 列变成真实尺寸、
+  拖窗口、分屏）就重排，所以不会出现刚启动时字贴在左边、按 =g= 才回正的情况
 - 待办用正则扫 org 文件（跳过 2MB 以上的大文件），不加载 org 本体
 - 空列表时显示提示文案，不会出现半屏空白
 

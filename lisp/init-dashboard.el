@@ -274,12 +274,19 @@ LINES 里的元素可以已经带 face 属性。"
                          text)
     text))
 
+(defvar-local sorvin/dashboard--rendered-width nil
+  "上次渲染时用的窗口宽度。窗口宽度变了要重排，否则字会偏在左边。")
+
 (defun sorvin/dashboard--render ()
   "按当前窗口宽度居中渲染界面。"
   (let* ((inhibit-read-only t)
+         ;; 首帧时这个 buffer 可能还没进窗口，用它的窗口；拿不到就退回 selected
+         (win (get-buffer-window (current-buffer)))
+         (avail (if win (window-body-width win) (window-body-width)))
          (lines (sorvin/dashboard--lines))
          (width (apply #'max 1 (mapcar (lambda (l) (string-width (car l))) lines)))
-         (left (max 0 (/ (- (window-body-width) width) 2))))
+         (left (max 0 (/ (- avail width) 2))))
+    (setq sorvin/dashboard--rendered-width avail)
     (erase-buffer)
     (dolist (line lines)
       (insert (make-string left ?\s))
@@ -333,12 +340,25 @@ LINES 里的元素可以已经带 face 属性。"
 ;; 只有启动时没有指定文件才出现
 (setq initial-buffer-choice #'sorvin/dashboard)
 
-;; 首帧尺寸定下来后重排一次，避免按默认 80 列居中导致跑偏
+;; 启动时首帧是 Emacs 默认的 80 列，字体和窗口尺寸都还没定下来，
+;; 这时候居中是按 80 列算的，picture 就贴在左边。所以：窗口一变形就重排。
+(defun sorvin/dashboard--resize-rerender (&rest _)
+  "窗口宽度和上次渲染时不一样就重新居中。"
+  (let ((buf (get-buffer sorvin/dashboard-buffer-name)))
+    (when (buffer-live-p buf)
+      (let ((win (get-buffer-window buf)))
+        (when (and win
+                   (not (eq (window-body-width win)
+                            (buffer-local-value 'sorvin/dashboard--rendered-width buf))))
+          (with-current-buffer buf
+            (sorvin/dashboard--render)))))))
+
+(add-hook 'window-size-change-functions #'sorvin/dashboard--resize-rerender)
+
+;; 首帧定下来之后再补一次，防止 frame 尺寸在 window-setup-hook 之前就设好、不再触发变化
 (add-hook 'window-setup-hook
           (lambda ()
-            (when (get-buffer sorvin/dashboard-buffer-name)
-              (with-current-buffer sorvin/dashboard-buffer-name
-                (sorvin/dashboard--render)))))
+            (run-with-idle-timer 0.1 nil #'sorvin/dashboard--resize-rerender)))
 
 ;; 随时唤回欢迎界面
 (global-set-key (kbd "C-c d") #'sorvin/dashboard)
