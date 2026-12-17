@@ -78,7 +78,13 @@
     (evil-local-set-key 'normal (kbd "S-TAB") #'org-shifttab)
     (evil-local-set-key 'normal (kbd "z a") #'org-cycle)
     (evil-local-set-key 'normal (kbd ">>") #'org-demote-subtree)
-    (evil-local-set-key 'normal (kbd "<<") #'org-promote-subtree)))
+    (evil-local-set-key 'normal (kbd "<<") #'org-promote-subtree)
+    ;; 在标题之间跳：]= 往后、[= 往前，h 是标题，u 是上一层
+    (evil-local-set-key 'normal (kbd "]]") #'org-forward-heading-same-level)
+    (evil-local-set-key 'normal (kbd "[[") #'org-backward-heading-same-level)
+    (evil-local-set-key 'normal (kbd "]h") #'org-next-visible-heading)
+    (evil-local-set-key 'normal (kbd "[h") #'org-previous-visible-heading)
+    (evil-local-set-key 'normal (kbd "[u") #'org-up-heading-safe)))
 
 (add-hook 'org-mode-hook #'sorvin/org-evil-keys)
 
