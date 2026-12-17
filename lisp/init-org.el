@@ -84,7 +84,7 @@
     (evil-local-set-key 'normal (kbd "[[") #'org-backward-heading-same-level)
     (evil-local-set-key 'normal (kbd "]h") #'org-next-visible-heading)
     (evil-local-set-key 'normal (kbd "[h") #'org-previous-visible-heading)
-    (evil-local-set-key 'normal (kbd "[u") #'org-up-heading-safe)))
+    (evil-local-set-key 'normal (kbd "[u") #'outline-up-heading)))
 
 (add-hook 'org-mode-hook #'sorvin/org-evil-keys)
 
